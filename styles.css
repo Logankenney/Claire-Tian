@@ -35,6 +35,17 @@ nav a:hover, nav a[aria-current] { color: var(--ink); }
 .foot .pv { color: inherit; }
 .foot .pv:hover, .foot .pv[aria-current] { color: var(--ink); }
 
+/* legal and privacy: long text set in columns that run sideways, like everything else */
+.legal { position: fixed; inset: 0 0 0 calc(var(--side) + 4vw); padding: 22px 8vw 46px 0; height: 100vh; box-sizing: border-box;
+  column-width: 34ch; column-gap: 6vw; column-fill: auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none; }
+.legal::-webkit-scrollbar { display: none; }
+.legal h2 { font: inherit; color: var(--muted); margin: 0 0 6px; }
+.legal h3 { font: inherit; margin: 18px 0 6px; break-after: avoid; }
+.legal p { margin: 0 0 10px; font-size: 11px; line-height: 1.7; }
+.legal .when, .legal .end { color: var(--muted); }
+.legal a { border-bottom: 1px solid var(--muted); }
+.legal .nw { white-space: nowrap; }
+
 /* work: a sideways strip of frames, no numbers, no titles */
 .reel {
   position: fixed; inset: 0 0 0 var(--side);
@@ -174,6 +185,25 @@ button.send:hover { border-bottom-color: transparent; }
   .sheet { position: static; flex: 1; min-height: 0; padding: 50px 18px 18px 22vw; }
   .sheet h2 { margin-bottom: 18px; }
   .sheet.contact { padding: 24px 18px; }
+  .legal { position: static; flex: 1; min-height: 0; height: auto; padding: 18px 18vw 40px 18px; column-width: 70vw; }
 }
 @media (max-height: 520px) { .sheet, .sheet.contact { overflow-y: auto; justify-content: flex-start; } }   /* a phone on its side still reaches "send" */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* join / account (account.html): the contact page's column, an email line instead of a box */
+input[type=email], input#code {
+  font: inherit; letter-spacing: inherit; text-transform: none; color: var(--ink); background: transparent;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 0; width: 100%;
+}
+input#code { letter-spacing: .4em; }
+input[type=email]:focus, input#code:focus { outline: 0; border-bottom-color: var(--ink); }
+.tick { display: flex; gap: 8px; align-items: baseline; color: var(--muted); cursor: pointer; margin-top: 6px; }
+.tick input { accent-color: var(--ink); margin: 0; transform: translateY(1px); }
+.account .small { font-size: 9px; color: var(--muted); margin: 4px 0 0; }
+.account .small a { border-bottom: 1px solid var(--muted); }
+.account p { margin: 0; }
+button.text { font: inherit; letter-spacing: inherit; text-transform: lowercase; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+button.text:hover { color: var(--ink); text-decoration: line-through; }
+form[hidden] { display: none; }
+.foot .acct { margin-left: 1.2em; }
+@media (max-width: 720px) { .foot .acct { margin-left: 14px; } }
