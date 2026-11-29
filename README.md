@@ -36,7 +36,7 @@ To preview, run `python3 -m http.server` in this folder and open http://localhos
 
 **Deploying:** Settings > Pages > "Deploy from a branch", branch `main`, folder `/ (root)`. Every merge to `main` then publishes on its own.
 
-**What is published:** everything in `main` except the files listed under `exclude` in `_config.yml` (this README, `docs/`, `tools/`, `analytics/`, `photos/originals/` and `photos/README.md`), which stay in the repo but are not on the live site. GitHub Pages runs a Jekyll build to apply that list; no page has front matter, so every other file is published byte for byte. To publish everything again, delete `_config.yml` and add back an empty `.nojekyll` file.
+**What is published:** everything in `main` except the files listed under `exclude` in `_config.yml` (this README, `docs/`, `tools/`, `analytics/`, `photos/originals/`, `photos/README.md`, `crm/` and `mac/`), which stay in the repo but are not on the live site. GitHub Pages runs a Jekyll build to apply that list; no page has front matter, so every other file is published byte for byte. To publish everything again, delete `_config.yml` and add back an empty `.nojekyll` file.
 
 **Colour:** photographs are shown black and white by one line at the top of `styles.css` (`--photo`). Change it to `--photo: none;` to show them in colour.
 
