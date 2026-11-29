@@ -55,9 +55,15 @@
           <div class="cal-grid" id="cal-grid"></div>
           <div class="cal-foot"><span id="cal-picked">no date yet</span><button type="button" class="cal-any" id="cal-any" aria-pressed="false">whenever</button></div>
         </div>
-        <label for="where">where</label><input id="where" name="where" placeholder="nyc, roughly" autocomplete="off">
+        <label for="where">where</label>
+        <div class="where">
+          <input id="where" name="where" placeholder="search an address" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list">
+          <ul class="where-list" id="where-list" role="listbox" hidden></ul>
+          <span class="where-by" id="where-by" hidden>powered by google</span>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label for="you">you</label><input id="you" name="you" type="email" placeholder="email" autocomplete="email" inputmode="email" spellcheck="false">
-        <button type="submit">send</button>
+        <button type="submit" id="book-send">send</button>
         <p class="status" id="book-status" role="status" aria-live="polite"></p>
       </form>
       <span class="n">she replies in 2 to 3 days. or not.</span>
@@ -68,6 +74,6 @@
 <script src="site.js?v=19"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=3" defer></script>
-<script src="book.js?v=2"></script>
+<script src="book.js?v=3"></script>
 </body>
 </html>

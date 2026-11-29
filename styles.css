@@ -225,11 +225,8 @@ form[hidden] { display: none; }
 .card dt { color: var(--muted); flex: 1; display: flex; }
 .card dt::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted var(--muted); opacity: .7; transform: translateY(-3px); }
 .card dd { margin: 0; }
-/* the wheel: five rows show, the middle one is the choice, between two hairlines */
+/* the wheel: five rows show; the middle one, in black, is the choice */
 .dial { position: relative; --row: 34px; }
-.dial::before, .dial::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1px solid var(--ink); pointer-events: none; }
-.dial::before { top: calc(var(--row) * 2); }
-.dial::after { top: calc(var(--row) * 3); }
 .wheel { list-style: none; margin: 0; padding: calc(var(--row) * 2) 0; height: calc(var(--row) * 5); overflow-y: scroll; scrollbar-width: none;
   scroll-snap-type: y mandatory; perspective: 260px; perspective-origin: 15% 50%; outline: none; cursor: ns-resize;
   -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
@@ -280,3 +277,29 @@ form[hidden] { display: none; }
 @media (max-width: 720px) { .cal-grid button { line-height: 1.55; } }
 .cal-grid button { justify-self: center; min-width: 2.6ch; text-align: center; }
 .cal-grid button.on:hover { text-decoration: none; }
+/* where: the address search's own list, on the black frame, under the line */
+.where { position: relative; }
+.where-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 2; list-style: none; margin: 0; padding: 4px 0; background: var(--ink);
+  border-bottom: 1px solid #5a564d; font-size: 10px; }
+.where-list li { padding: 3px 0; color: #a9a293; cursor: pointer; text-transform: lowercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.where-list li:hover, .where-list li.on { color: var(--paper); text-decoration: line-through; }
+.where-by { position: absolute; right: 0; top: 7px; font-size: 8px; color: #5a564d; pointer-events: none; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.card.ink button:disabled { opacity: .4; cursor: default; }
+
+/* pay (pay.html): the ticket on the left, the fee and the ways to pay on the black frame */
+.ticket dl { min-height: 0; }
+.ticket h2, .card.ink .big { font: 400 15px/1.4 var(--mono); letter-spacing: .3em; margin: 0; }
+.ticket .stub { border-top: 1px dashed var(--ink); padding-top: 10px; font-size: 9px; color: var(--muted); display: flex; justify-content: space-between; }
+.ticket dd { text-align: right; max-width: 70%; overflow-wrap: anywhere; }
+.ways { list-style: none; margin: 0; padding: 0; }
+.ways li { display: flex; align-items: baseline; }
+.ways a, .ways span.off { flex: 1; display: flex; padding: 3px 0; }
+.ways a::after, .ways span.off::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted #5a564d; transform: translateY(-3px); }
+.ways a { color: var(--paper); }
+.ways .off, .ways .soon { color: #5a564d; }
+.ways .how { font-size: 9px; color: #a9a293; }
+.pay-off .ways a { pointer-events: none; color: #5a564d; }
+.card.ink .tick { color: #a9a293; font-size: 9px; margin: 0; }
+.card.ink .tick a { border-bottom: 1px solid #a9a293; }
+.card.ink .tick input { accent-color: var(--paper); width: auto; flex: none; padding: 0; }

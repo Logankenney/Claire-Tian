@@ -60,3 +60,5 @@ td.email { text-transform: none; }
 .note-body { white-space: pre-wrap; text-transform: none; }
 textarea { width: 100%; height: 64px; resize: vertical; }
 .foot-status { position: fixed; right: 20px; bottom: 10px; margin: 0; color: var(--muted); font-size: 11px; }
+.bar button.text[aria-pressed=true] { color: var(--ink); }
+td.wrap { white-space: normal; }
