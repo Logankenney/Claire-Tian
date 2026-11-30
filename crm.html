@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="crm.css?v=1">
+<link rel="stylesheet" href="crm.css?v=2">
 </head>
 <body>
   <!-- the crm for claire and logan: who has joined, what they look at, marketing opt-ins, notes. staff and admin only
@@ -17,6 +17,8 @@
     <b class="mark">claire tian · crm</b>
     <span id="nums" class="nums"></span>
     <span class="grow"></span>
+    <button class="text" id="tab-people" type="button" hidden aria-pressed="true">people</button>
+    <button class="text" id="tab-books" type="button" hidden aria-pressed="false">bookings</button>
     <span id="me" class="muted"></span>
     <button class="text" id="refresh" type="button" hidden>refresh</button>
     <button class="text" id="signout" type="button" hidden>sign out</button>
@@ -61,9 +63,28 @@
       <p class="muted pad">pick someone on the left.</p>
     </section>
   </main>
+  <!-- bookings from book.html (crm/bookings.sql): the list on the left, one booking on the right -->
+  <main id="books" class="app" hidden>
+    <section class="list">
+      <div class="filters">
+        <select id="b-status" aria-label="status"><option value="">every status</option></select>
+        <span class="grow"></span>
+        <button class="text" id="b-csv" type="button">export bookings</button>
+      </div>
+      <div class="scroll">
+        <table id="b-rows">
+          <thead><tr><th>sent</th><th>ref</th><th>what</th><th>when</th><th>where</th><th>email</th><th>status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="b-empty" class="muted pad" hidden>no bookings yet.</p>
+      </div>
+    </section>
+    <section class="detail" id="b-detail"><p class="muted pad">pick a booking on the left.</p></section>
+  </main>
   <p class="status foot-status" id="status" role="status" aria-live="polite"></p>
 
 <script src="auth.js?v=1"></script>
 <script src="crm.js?v=1"></script>
+<script src="crm-bookings.js?v=2"></script>
 </body>
 </html>
