@@ -51,7 +51,7 @@
         <li><span>where</span><span>${esc(b.place || '?')}${map ? ` · <a href="${esc(map)}" target="_blank" rel="noopener">map</a>` : ''}</span></li>
         <li><span>email</span><span class="note-body">${esc(b.email)} · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent('your booking ' + b.ref)}">email them</a></span></li>
         <li><span>price</span><span>${esc(b.price)}</span></li>
-        <li><span>booking fee</span><span>${b.fee_cents != null ? '$' + (b.fee_cents / 100) : '—'}${b.paid_at ? ' · paid ' + when(b.paid_at) + (b.payment ? ' (' + esc(b.payment.startsWith('cs_') ? 'stripe' : b.payment) + ')' : '') : ' · not paid'}</span></li>
+        <li><span>booking fee</span><span>${b.fee_cents != null ? '$' + (b.fee_cents / 100) : '—'}${b.paid_at && b.status === 'declined' ? ' · refund owed' : ''}${b.paid_at ? ' · paid ' + when(b.paid_at) + (b.payment ? ' (' + esc(b.payment.startsWith('cs_') ? 'stripe' : b.payment) + ')' : '') : ' · not paid'}</span></li>
       </ul>
       <div class="fields">
         <label for="b-st">status</label><select id="b-st">${STATUS.map(s => `<option${s === b.status ? ' selected' : ''}>${s}</option>`).join('')}</select>

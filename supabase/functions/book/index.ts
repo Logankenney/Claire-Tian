@@ -10,8 +10,11 @@
 // Deploy: supabase functions deploy book --no-verify-jwt   (visitors are not signed in)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// the booking fee: one flat, non-refundable $150 for every service (Logan, 2026-11-29). keep in step with FEE in pay.js.
+// the booking fee: a flat $150, refundable if not confirmed by claire tian (Logan, 2026-11-29).
+// a service that costs less than that (the photo walk, $45) is paid in full at booking instead.
+// keep in step with FEE and FULL in pay.js.
 const FEE = 15000;
+const FULL: Record<string, number> = { "photo walk": 4500 };   // services whose whole price is under the fee
 // the price shown for each service on the wheel; keep in step with SERVICES in book.js
 const PRICES: Record<string, string> = {
   "photo walk": "45 each", "mini": "150", "short": "350", "full": "550", "a day": "1,200",
@@ -57,7 +60,7 @@ Deno.serve(async (req) => {
   if ((count ?? 0) >= 5) return out(429, { error: "that is enough for today." });
 
   const { data: member } = await db.from("members").select("id, stage").ilike("email", email).maybeSingle();
-  const price = PRICES[service], fee = FEE;
+  const price = PRICES[service], fee = Math.min(FEE, FULL[service] ?? FEE);
   const row = {
     ref: newRef(), email, service, price, fee_cents: fee, day: day || null,
     place: place || null, place_id: clip(b.place_id, 300) || null,
@@ -78,7 +81,7 @@ Deno.serve(async (req) => {
     const when = day ? new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).toLowerCase() : "whenever";
     const map = row.lat != null ? `https://www.google.com/maps/search/?api=1&query=${row.lat},${row.lng}` + (row.place_id ? `&query_place_id=${encodeURIComponent(row.place_id)}` : "") : "";
     const lines: [string, string][] = [["ref", saved.ref], ["what", service + " · " + price], ["when", when], ["where", place || "?"], ["email", email],
-      ["booking fee", "$" + (fee / 100).toFixed(0) + " (not paid yet)"], ["member", member ? "yes" : "no"]];
+      [fee < FEE || service === "mini" ? "paid in full" : "booking fee", "$" + (fee / 100).toFixed(0) + " (not paid yet)"], ["member", member ? "yes" : "no"]];
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" },
       body: JSON.stringify({

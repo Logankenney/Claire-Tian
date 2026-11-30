@@ -15,7 +15,8 @@ the crm, under "bookings".
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (step 5)
 4. **deploy**: `supabase functions deploy book --no-verify-jwt` and `supabase functions deploy stripe-paid --no-verify-jwt`
    (project `sunvqcispixmiapylcuo`).
-5. **stripe**: make a $150 payment link ("booking fee, non-refundable"), paste it as the card `link` in `pay.js`.
+5. **stripe**: make two payment links, $150 ("booking fee, refundable if not confirmed by claire tian") and $45
+   ("photo walk, paid in full"), and paste them in the card `link` in `pay.js`.
    add a webhook endpoint `https://sunvqcispixmiapylcuo.supabase.co/functions/v1/stripe-paid` for
    `checkout.session.completed` and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
    venmo / paypal / cash app: paste the handles' links in `pay.js`; those are marked paid by hand in the crm.

@@ -161,7 +161,7 @@ if (wheel) {
       const out = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(out.error || 'it did not send.');
       // the payment page reads the booking from here; nothing personal goes in the address bar but the ref
-      try { sessionStorage.setItem('ct-booking', JSON.stringify(Object.assign({ ref: out.ref, price: (s.log.find(([k]) => k === 'fee') || [, ''])[1], when: when ? say(when) : 'whenever' }, booking))); } catch (er) {}
+      try { sessionStorage.setItem('ct-booking', JSON.stringify(Object.assign({ ref: out.ref, fee_cents: out.fee_cents, price: (s.log.find(([k]) => k === 'fee') || [, ''])[1], when: when ? say(when) : 'whenever' }, booking))); } catch (er) {}
       location.href = 'pay.html?ref=' + encodeURIComponent(out.ref);
     } catch (er) {
       send.disabled = false;
