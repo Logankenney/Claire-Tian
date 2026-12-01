@@ -15,7 +15,8 @@ photo's pixel size and its lighter widths. photos/details.json (the date, locati
 entry for every new set of photos, with the date read from the file name and the rest left empty to fill in;
 nothing already written there is changed. photos/same.json lists every photo that is the same picture as another
 one under a different name (for example a still from a reel that matches a photo), so the pages never show one
-picture twice. Needs Pillow (python3 -m pip install pillow). Running it again changes nothing that is done.
+picture twice. photos/apart.json lists photos that must not be neighbours because they show the same people; it is
+made from photos/people.json, a private hand-written list that is never committed. Needs Pillow (python3 -m pip install pillow). Running it again changes nothing that is done.
 
     python3 tools/photos.py --rebuild
 
@@ -154,6 +155,26 @@ def main() -> int:
     for copy, keep in sorted(same.items()):
         print(f'same picture: {copy} = {keep} (only {keep} shows)')
     print(f'same.json: {len(same)} repeats, {len(names) - len(same)} different pictures')
+    # who is in a photo is private: photos/people.json is written by hand, is never committed (.gitignore) and is
+    # not on the site. from it comes photos/apart.json, which the pages read: only groups of file names that must
+    # not be neighbours, with no word on who is in them. without people.json here, apart.json is left as it is.
+    ppath = PHOTOS / 'people.json'
+    if ppath.exists():
+        people = json.loads(ppath.read_text())
+        stem = lambda n: re.sub(r'[-_]\d+$', '', pathlib.Path(n).stem)
+        for key in people:
+            if key not in names and key not in {stem(n) for n in names}:
+                print(f'people.json: {key} is not a photo or a set here', file=sys.stderr)
+        groups = {}
+        for n in names:
+            label = str(people.get(n) or people.get(stem(n)) or '').strip().lower()
+            if label and n not in same:
+                groups.setdefault(label, []).append(n)
+        apart = sorted(sorted(g) for g in groups.values() if len(g) > 1)
+        (PHOTOS / 'apart.json').write_text(json.dumps(apart, indent=1) + '\n')
+        print(f'apart.json: {len(groups)} groups of people in people.json, {len(apart)} with more than one photo to keep apart')
+    else:
+        print('apart.json: left as it is (no photos/people.json here)')
     # details.json: one entry per set (the file name without its number), for the photo pages
     path = PHOTOS / 'details.json'
     details = json.loads(path.read_text()) if path.exists() else {}

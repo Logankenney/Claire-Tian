@@ -9,20 +9,19 @@ const MAPS_KEY = "";
 
 // the services and what each includes. prices are the business plan's (legal pack rev b, schedules s1 to s4)
 const SERVICES = [
-  { name: 'photo walk', tag: 'entry', log: [['time', '90 min'], ['film', '1 roll, yours'], ['people', 'small group'], ['fee', '45 each']] },
-  { name: 'mini',       tag: 'entry', log: [['time', '20 min'], ['film', '1 roll'], ['scans', '10–12'], ['fee', '150']] },
-  { name: 'short',      log: [['time', '1 hour'], ['film', '2 rolls'], ['scans', '25–35'], ['fee', '350']] },
-  { name: 'full',       log: [['time', '2.5 hours'], ['film', '4 rolls'], ['scans', '50–70'], ['fee', '550']] },
-  { name: 'a day',      log: [['time', '6 hours'], ['film', '8 rolls'], ['what', 'an ordinary day'], ['fee', '1,200']] },
-  { name: 'city hall',  log: [['time', '2 hours'], ['film', '4 rolls'], ['fee', '950']] },
+  { name: 'photo walk', log: [['time', '90 min'], ['film', '1 roll, yours'], ['people', 'small group'], ['fee', '45 each']] },
+  { name: 'mini',       log: [['time', '30 min'], ['film', '1 roll'], ['scans', '10–12'], ['fee', '150']] },
+  { name: 'half day',   log: [['time', '1 hour'], ['film', '2 rolls'], ['scans', '25–35'], ['fee', '350']] },
+  { name: 'all day',    log: [['time', '6 hours'], ['film', '8 rolls'], ['what', 'an ordinary day'], ['fee', '1,200']] },
+  { name: 'a walk in the park', log: [['time', '2 hours'], ['film', '4 rolls'], ['fee', '950']] },
   { name: 'wedding',    log: [['time', '6–8 hours'], ['film', '15–20 rolls'], ['fee', 'from 3,500']] },
-  { name: 'brand',      log: [['time', 'half / full day'], ['fee', 'from 800 + licence']] },
-  { name: 'something else', log: [['what', 'tell her'], ['fee', '?']] },
+  { name: 'headshot and half shoot', log: [['time', 'half / full day'], ['fee', 'from 800 + licence']] },
+  { name: 'something special', log: [['what', 'something special'], ['fee', 'tbd']] },
 ];
 
 const wheel = document.getElementById('wheel');
 if (wheel) {
-  const num = document.getElementById('num'), log = document.getElementById('log');
+  const log = document.getElementById('log');
   const chosen = document.getElementById('chosen');
   const items = SERVICES.map((s, i) => {
     const li = document.createElement('li');
@@ -33,13 +32,11 @@ if (wheel) {
   let at = -1;
   const row = () => items[0].offsetHeight;
   const go = (i, smooth = true) => wheel.scrollTo({ top: i * row(), behavior: smooth ? 'smooth' : 'auto' });
-  const pad = n => String(n).padStart(2, '0');
   const pick = i => {
     if (i === at) return; at = i;
     const s = SERVICES[i];
     items.forEach((li, k) => li.setAttribute('aria-selected', k === i));
     wheel.setAttribute('aria-activedescendant', 'svc-' + i);
-    num.textContent = pad(i + 1) + ' / ' + pad(SERVICES.length) + (s.tag ? ' / ' + s.tag : '');
     log.innerHTML = '';
     s.log.forEach(([k, v]) => {
       const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -62,9 +59,9 @@ if (wheel) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(SERVICES.length - 1, at + 1)); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, at - 1)); }
   });
-  // a link can name a service: book.html#full
+  // a link can name a service: book.html#half-day
   const want = SERVICES.findIndex(s => s.name.replace(/ /g, '-') === decodeURIComponent(location.hash.slice(1)));
-  requestAnimationFrame(() => { go(want >= 0 ? want : 3, false); turn(); });
+  requestAnimationFrame(() => { go(want >= 0 ? want : 2, false); turn(); });
 
   // pick a date: a month calendar. past days, today and holidays can't be picked.
   // holidays: us federal holidays (on the day and the day off when one falls on a weekend), plus christmas eve,

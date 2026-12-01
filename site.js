@@ -43,6 +43,27 @@ async function photoList() {
   if (names.length) try { sessionStorage.setItem('photo-list-v2', JSON.stringify(names)); } catch (e) {}
   return names;
 }
+// rule: two photos of the same people never sit side by side (Logan, 2026-12-01). they may share a page.
+// photos/apart.json (written by tools/photos.py) lists groups of file names that must not be neighbours. it says
+// nothing about who is in them: that list is kept off the site. a photo in no group has nobody to keep apart from.
+async function peopleIn() {
+  let groups = [];
+  try { const r = await fetch('photos/apart.json', { cache: 'no-cache' }); if (r.ok) groups = await r.json(); } catch (e) {}
+  const of = {};
+  if (Array.isArray(groups)) groups.forEach((g, i) => Array.isArray(g) && g.forEach(name => { of[name] = 'g' + i; }));
+  return name => of[name] || '';
+}
+// keeps the order given, except where two neighbours show the same people: then the next photo that does not is
+// brought forward between them. when every photo left shows the same people, they stay neighbours.
+const apart = (list, who) => {
+  const left = list.slice(), out = [];
+  while (left.length) {
+    const last = out.length ? who(out[out.length - 1]) : '';
+    let k = left.findIndex(x => !last || who(x) !== last);
+    out.push(left.splice(k < 0 ? 0 : k, 1)[0]);
+  }
+  return out;
+};
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
 // photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
 // photos/sizes.json (written by tools/photos.py): each photo's pixel size and the lighter widths made from it.
@@ -77,7 +98,7 @@ const setPhoto = (img, name, info, sizes) => {
   img.src = 'photos/' + file;
 };
 const figure = (name, link, info) => {
-  const f = document.createElement('figure');
+  const f = document.createElement('figure'); f.dataset.name = name;
   // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
   // on home it is not: the photos there are only looked at
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
@@ -96,8 +117,10 @@ if (reel) (async () => {
     reel.querySelectorAll('figure').forEach(f => f.remove());
     names.forEach(name => reel.append(figure(name, false, info[name])));
   }
-  const figs = [...reel.querySelectorAll('figure')];
+  let figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
+  const who = await peopleIn();
+  figs = apart(figs, f => who(f.dataset.name || ''));
   const per = Math.min(HOME, figs.length);
   const turn = 0;
   const show = () => {
@@ -115,8 +138,9 @@ if (reel) (async () => {
 // photo dump: the newest few, by file name
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
-  const [list, info] = await Promise.all([photoList(), photoSizes()]);
-  const names = list.slice().reverse().slice(0, RECENT);
+  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
+  // the newest few, then neighbours with the same people moved apart (within those few, so none is swapped out)
+  const names = apart(list.slice().reverse().slice(0, RECENT), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
   names.forEach(name => recent.append(figure(name, true, info[name])));
