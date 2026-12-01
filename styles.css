@@ -208,10 +208,6 @@ form[hidden] { display: none; }
 .foot .acct { margin-left: 1.2em; }
 @media (max-width: 720px) { .foot .acct { margin-left: 14px; } }
 
-/* "book": one word, tiny and grey, beside "ig" in the corner of every page */
-.bk { position: fixed; right: 52px; bottom: 18px; font-size: 9px; color: var(--muted); z-index: 4; }
-.bk:hover, .bk[aria-current] { color: var(--ink); }
-
 /* book (book.html): two portrait frames side by side, like the strip on photo dump.
    the first is a wheel: roll it to choose a service, its log shows under it. the second, black, takes the booking. */
 .booking { position: fixed; inset: 0 0 0 var(--side); display: flex; align-items: center; justify-content: center; gap: var(--frame-gap);
@@ -250,7 +246,6 @@ form[hidden] { display: none; }
 .card.ink .status { min-height: 1.7em; font-size: 9px; }
 .booking-under { left: var(--side); }
 @media (max-width: 720px) {
-  .bk { right: 44px; bottom: 14px; }
   /* phones: the two frames run sideways, swipe from the wheel to the form */
   .booking { position: static; flex: none; height: calc(min(52vh, 110vw) + 16px); justify-content: flex-start; padding: 0 18vw 0 18px; gap: 8vw; }
   .card { --ch: min(52vh, 110vw); padding: 14px; }
