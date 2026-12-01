@@ -4,7 +4,7 @@
 const BOOK_EMAIL = "hello@claire-tian.com";                                     // shown only if sending fails
 const BOOK_URL = "https://sunvqcispixmiapylcuo.supabase.co/functions/v1/book";
 // google maps browser key for the address search (maps javascript api + places api (new)), limited in google cloud
-// to www.claire-tian.com/*. a browser key is public by design. empty: "where" is a plain text line.
+// to www.claire-tian.com/*. a browser key is public by design. empty: the search uses openstreetmap (photon) instead.
 const MAPS_KEY = "";
 
 // the services and what each includes. prices are the business plan's (legal pack rev b, schedules s1 to s4)
@@ -95,55 +95,92 @@ if (wheel) {
   any.addEventListener('click', () => { whenever = !whenever; when = whenever ? null : when; any.setAttribute('aria-pressed', whenever); picked.textContent = whenever ? 'whenever' : 'no date yet'; draw(); });
   draw();
 
-  // where: google places address search, our own list under the line (no google box), so it looks like the rest
-  const where = document.getElementById('where'), wl = document.getElementById('where-list');
-  let place = null, token = null, hits = [], hi = -1, timer = 0;
-  const closeList = () => { wl.hidden = true; wl.innerHTML = ''; hits = []; hi = -1; where.setAttribute('aria-expanded', 'false'); };
+  // where: an exact, checked address. the visitor types, picks one of the suggested addresses, and that pick is what is
+  // sent (with its map point). google places once MAPS_KEY is set; until then openstreetmap (photon, no key needed).
+  // our own list under the line, so it looks like the rest of the page.
+  const where = document.getElementById('where'), wl = document.getElementById('where-list'), by = document.getElementById('where-by');
+  let place = null, hits = [], hi = -1, timer = 0, seq = 0, down = false;   // down: the search service failed; typed text is taken as is
+  const closeList = () => { wl.hidden = true; wl.innerHTML = ''; hits = []; hi = -1; where.setAttribute('aria-expanded', 'false'); where.removeAttribute('aria-activedescendant'); };
+
+  // google: suggestions from places api (new); the pick is looked up for its full address and map point
+  let gplaces = null, token = null;
+  const google_ = {
+    ready: () => {
+      if (gplaces) return Promise.resolve(gplaces);
+      return new Promise((ok, no) => {
+        window.ctMaps = () => google.maps.importLibrary('places').then(lib => { gplaces = lib; ok(lib); }, no);
+        const sc = document.createElement('script');
+        sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(MAPS_KEY) + '&loading=async&callback=ctMaps';
+        sc.async = true; sc.onerror = no; document.head.append(sc);
+      });
+    },
+    find: async q => {
+      const lib = await google_.ready();
+      token = token || new lib.AutocompleteSessionToken();
+      const r = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input: q, sessionToken: token, includedRegionCodes: ['us'] });
+      return r.suggestions.filter(x => x.placePrediction).slice(0, 4).map(x => ({ text: x.placePrediction.text.toString(), pred: x.placePrediction }));
+    },
+    pick: async h => {
+      const pl = h.pred.toPlace(); await pl.fetchFields({ fields: ['formattedAddress', 'location'] }); token = null;
+      return { place: pl.formattedAddress, place_id: pl.id, lat: pl.location.lat(), lng: pl.location.lng() };
+    },
+    credit: 'powered by google',
+  };
+  // openstreetmap: photon (photon.komoot.io), free and keyless, us addresses only
+  const osm = {
+    ready: () => Promise.resolve(),
+    find: async q => {
+      const r = await fetch('https://photon.komoot.io/api/?limit=6&lang=en&bbox=-171,18,-66,72&q=' + encodeURIComponent(q));
+      if (!r.ok) throw new Error('address search ' + r.status);
+      const seen = new Set();
+      return (await r.json()).features.filter(f => (f.properties.countrycode || '').toUpperCase() === 'US').map(f => {
+        const p = f.properties, line = [p.housenumber && p.street ? p.housenumber + ' ' + p.street : (p.street || ''), p.name && p.name !== p.street ? p.name : '']
+          .filter(Boolean);
+        const text = [line.reverse().join(', '), p.city || p.district || p.county, [p.state, p.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        return { text, place: text + ', usa', place_id: 'osm:' + (p.osm_type || '') + (p.osm_id || ''), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
+      }).filter(h => h.text && !seen.has(h.text) && seen.add(h.text)).slice(0, 4);
+    },
+    pick: async h => ({ place: h.place, place_id: h.place_id, lat: h.lat, lng: h.lng }),
+    credit: '© openstreetmap',
+  };
+  const maps = MAPS_KEY ? google_ : osm;
+  by.textContent = maps.credit;
+
   const choose = async k => {
-    const p = hits[k] && hits[k].placePrediction; if (!p) return;
-    closeList(); where.value = p.text.toString();
-    try {
-      const pl = p.toPlace(); await pl.fetchFields({ fields: ['formattedAddress', 'location'] });
-      place = { place: pl.formattedAddress, place_id: pl.id, lat: pl.location.lat(), lng: pl.location.lng() };
-      where.value = pl.formattedAddress.toLowerCase();
-    } catch (e) { place = null; }
-    token = null;
+    const h = hits[k]; if (!h) return;
+    closeList(); where.value = h.text.toLowerCase();
+    try { place = await maps.pick(h); where.value = place.place.toLowerCase(); }
+    catch (e) { place = null; }
+    by.textContent = place ? 'checked' : maps.credit;
+    if (place) document.getElementById('book-status').textContent = '';
   };
   const suggest = async () => {
-    const q = where.value.trim(); place = null;
-    if (q.length < 3 || !window.google || !google.maps.places) return closeList();
-    token = token || new google.maps.places.AutocompleteSessionToken();
+    const q = where.value.trim(), n = ++seq;
+    if (q.length < 4) return closeList();
     try {
-      const r = await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input: q, sessionToken: token, includedRegionCodes: ['us'] });
-      if (where.value.trim() !== q) return;
-      hits = r.suggestions.filter(x => x.placePrediction).slice(0, 4); hi = -1;
-      wl.innerHTML = '';
-      hits.forEach((x, k) => {
-        const li = document.createElement('li'); li.id = 'where-' + k; li.setAttribute('role', 'option');
-        li.textContent = x.placePrediction.text.toString();
+      const found = await maps.find(q);
+      if (n !== seq) return;                                   // a newer search has started
+      hits = found; hi = -1; wl.innerHTML = '';
+      hits.forEach((h, k) => {
+        const li = document.createElement('li'); li.id = 'where-' + k; li.setAttribute('role', 'option'); li.textContent = h.text;
         li.addEventListener('mousedown', e => { e.preventDefault(); choose(k); });
         wl.append(li);
       });
-      wl.hidden = !hits.length; where.setAttribute('aria-expanded', hits.length ? 'true' : 'false');
-    } catch (e) { closeList(); }
+      if (!hits.length) wl.innerHTML = '<li class="none" aria-disabled="true">no address like that. try the street and number.</li>';
+      wl.hidden = false; where.setAttribute('aria-expanded', 'true');
+    } catch (e) { if (n === seq) { down = true; by.textContent = ''; } closeList(); }
   };
-  if (MAPS_KEY) {
-    window.ctMaps = () => { document.getElementById('where-by').hidden = false; };
-    const sc = document.createElement('script');
-    sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(MAPS_KEY) + '&libraries=places&loading=async&callback=ctMaps';
-    sc.async = true; document.head.append(sc);
-    where.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(suggest, 180); });
-    where.addEventListener('keydown', e => {
-      if (wl.hidden) return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
-        [...wl.children].forEach((li, k) => li.classList.toggle('on', k === hi)); where.setAttribute('aria-activedescendant', 'where-' + hi);
-      }
-      if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); choose(hi); }
-      if (e.key === 'Escape') closeList();
-    });
-    where.addEventListener('blur', () => setTimeout(closeList, 120));
-  } else where.placeholder = 'an address, or nyc, roughly';
+  where.addEventListener('input', () => { place = null; by.textContent = maps.credit; clearTimeout(timer); timer = setTimeout(suggest, 300); });
+  where.addEventListener('keydown', e => {
+    if (wl.hidden || !hits.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+      [...wl.children].forEach((li, k) => li.classList.toggle('on', k === hi)); where.setAttribute('aria-activedescendant', 'where-' + hi);
+    }
+    if (e.key === 'Enter') { e.preventDefault(); choose(hi >= 0 ? hi : 0); }
+    if (e.key === 'Escape') closeList();
+  });
+  where.addEventListener('blur', () => setTimeout(closeList, 120));
 
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const form = document.getElementById('book');
@@ -152,9 +189,11 @@ if (wheel) {
     const status = document.getElementById('book-status'), send = document.getElementById('book-send');
     const f = form.elements, email = f.you.value.trim();
     if (!when && !whenever) { status.textContent = 'pick a day, or whenever.'; return; }
+    if (!place && down && where.value.trim().length > 3) place = { place: where.value.trim() };
+    if (!place) { status.textContent = where.value.trim() ? 'pick your address from the list, so it is exact.' : 'where. type an address and pick it from the list.'; where.focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { status.textContent = 'an email, so she can say no.'; f.you.focus(); return; }
     const s = SERVICES[at];
-    const booking = Object.assign({ service: s.name, day: when ? iso(when) : '', email, place: f.where.value.trim(), website: f.website.value }, place || {});
+    const booking = Object.assign({ service: s.name, day: when ? iso(when) : '', email, place: place.place, website: f.website.value }, place || {});
     send.disabled = true; status.textContent = 'sending...';
     try {
       const r = await fetch(BOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(booking) });

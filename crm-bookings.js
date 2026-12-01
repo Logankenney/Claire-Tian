@@ -42,7 +42,7 @@
     picked = id; draw();
     const b = rows.find(r => r.id === id);
     if (!b) { $('b-detail').innerHTML = '<p class="muted pad">gone.</p>'; return; }
-    const map = b.lat != null ? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}` + (b.place_id ? '&query_place_id=' + encodeURIComponent(b.place_id) : '') : '';
+    const map = b.lat != null ? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}` + (b.place_id && !b.place_id.startsWith('osm:') ? '&query_place_id=' + encodeURIComponent(b.place_id) : '') : '';
     $('b-detail').innerHTML = `
       <h2>${esc(b.service)} · ${esc(b.ref)}</h2>
       <div class="muted">sent ${when(b.at)}${b.emailed ? ' · emailed to claire' : ' · not emailed'}${b.member_id ? ' · a member' : ''}</div>
