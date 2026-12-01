@@ -6,10 +6,10 @@
 name: mac app
 on:
   pull_request:
-    paths: [mac/**, crm.html, crm.css, crm.js, auth.js, .github/workflows/mac-app.yml]
+    paths: [mac/**, crm.html, crm.css, crm.js, crm-bookings.js, auth.js, .github/workflows/mac-app.yml]
   push:
     branches: [main]
-    paths: [mac/**, crm.html, crm.css, crm.js, auth.js, .github/workflows/mac-app.yml]
+    paths: [mac/**, crm.html, crm.css, crm.js, crm-bookings.js, auth.js, .github/workflows/mac-app.yml]
   workflow_dispatch:
 permissions:
   contents: read

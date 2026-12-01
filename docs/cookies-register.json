@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code.",
-  "updated": "2026-11-28",
+  "updated": "2026-12-01",
   "cookies": [],
   "storage": [
     {
@@ -38,6 +38,15 @@
       "kept": "until the tab is closed (cleared on sign-in)",
       "category": "strictly necessary (site function)",
       "personal_data": "no"
+    },
+    {
+      "name": "ct-booking",
+      "type": "sessionStorage",
+      "set_by": "book.js",
+      "purpose": "carries the booking just sent from the book page to the payment page so it can show it back",
+      "kept": "until the tab is closed",
+      "category": "strictly necessary (site function)",
+      "personal_data": "yes: the email, date and address the visitor just entered"
     }
   ],
   "third_parties": [
@@ -63,6 +72,30 @@
       "name": "ipinfo.io",
       "what": "country and network of an ip address, once per address (only when the IPINFO_TOKEN secret is set)",
       "receives": "ip address",
+      "cookies": "none"
+    },
+    {
+      "name": "Google Maps (Places)",
+      "what": "address search on the book page (only once a maps key is set)",
+      "receives": "what is typed in \"where\", ip address, browser details",
+      "cookies": "none set by the site; google may set its own"
+    },
+    {
+      "name": "Resend",
+      "what": "delivers the booking email to claire",
+      "receives": "the booking (service, date, address, email)",
+      "cookies": "none"
+    },
+    {
+      "name": "Stripe",
+      "what": "takes the booking fee by card, apple pay, google pay (on stripe's own page)",
+      "receives": "payment details, email, the booking ref",
+      "cookies": "on stripe's page only"
+    },
+    {
+      "name": "Photon (OpenStreetMap, by komoot)",
+      "what": "address search on the book page while no google maps key is set",
+      "receives": "what is typed in \"where\", ip address, browser details",
       "cookies": "none"
     }
   ]

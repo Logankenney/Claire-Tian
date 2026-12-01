@@ -35,8 +35,7 @@ async function photoList() {
   return names;
 }
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
-// the caption on every photo, home and photo dump alike: "35mm". no numbers, no dates.
-const NOTE = '35mm';
+// photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
 // photos/sizes.json (written by tools/photos.py): each photo's pixel size and the lighter widths made from it.
 // With it, the browser is offered every size and fetches the smallest one that is sharp on the screen in use:
 // the full high-resolution copy on a high-density screen or a photo's own page, a light one on an ordinary screen.
@@ -68,7 +67,7 @@ const setPhoto = (img, name, info, sizes) => {
   }
   img.src = 'photos/' + file;
 };
-const figure = (name, note, link, info) => {
+const figure = (name, link, info) => {
   const f = document.createElement('figure');
   // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
   // on home it is not: the photos there are only looked at
@@ -77,9 +76,7 @@ const figure = (name, note, link, info) => {
   const img = new Image(); img.alt = describe(name); img.loading = 'lazy'; img.decoding = 'async';
   setPhoto(img, name, info, GRID_SIZES);
   frame.append(img);
-  const cap = document.createElement('figcaption');
-  const b = document.createElement('span'); b.textContent = note;
-  cap.append(b); f.append(frame, cap);
+  f.append(frame);
   return f;
 };
 
@@ -88,7 +85,7 @@ if (reel) (async () => {
   const [names, info] = await Promise.all([photoList(), photoSizes()]);
   if (names.length) {
     reel.querySelectorAll('figure').forEach(f => f.remove());
-    names.forEach(name => reel.append(figure(name, NOTE, false, info[name])));
+    names.forEach(name => reel.append(figure(name, false, info[name])));
   }
   const figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
@@ -113,7 +110,7 @@ if (recent) (async () => {
   const names = list.slice().reverse().slice(0, RECENT);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
-  names.forEach(name => recent.append(figure(name, NOTE, true, info[name])));
+  names.forEach(name => recent.append(figure(name, true, info[name])));
 })();
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
