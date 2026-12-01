@@ -17,8 +17,8 @@ const FEE = 15000;
 const FULL: Record<string, number> = { "photo walk": 4500 };   // services whose whole price is under the fee
 // the price shown for each service on the wheel; keep in step with SERVICES in book.js
 const PRICES: Record<string, string> = {
-  "photo walk": "45 each", "mini": "150", "short": "350", "full": "550", "a day": "1,200",
-  "city hall": "950", "wedding": "from 3,500", "brand": "from 800 + licence", "something else": "?",
+  "photo walk": "45 each", "mini": "150", "half day": "350", "all day": "1,200",
+  "a walk in the park": "950", "wedding": "from 3,500", "headshot and half shoot": "from 800 + licence", "something special": "tbd",
 };
 
 const ORIGINS = ["https://www.claire-tian.com", "https://claire-tian.com", "http://localhost:8765"];

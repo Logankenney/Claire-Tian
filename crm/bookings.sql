@@ -11,7 +11,7 @@ create table if not exists public.bookings (
   ref text not null unique,                                               -- the code the client sees, e.g. ct-7k3m9
   at timestamptz not null default now(),
   email text not null,
-  service text not null,                                                  -- photo walk | mini | short | full | ...
+  service text not null,                                                  -- photo walk | mini | half day | all day | ...
   price text,                                                             -- the price shown on the wheel, as text
   fee_cents int,                                                          -- the booking fee asked for (flat $150 from 2026-11-29)
   day date,                                                               -- the date picked, or null for "whenever"
