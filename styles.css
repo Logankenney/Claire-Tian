@@ -305,9 +305,12 @@ form[hidden] { display: none; }
    (the black frame is gone, Logan 2026-12-01) */
 .pick { font: inherit; font-size: 11px; letter-spacing: .3em; text-transform: lowercase; color: var(--ink); background: none; border: 0;
   border-bottom: 1px solid var(--ink); padding: 0 0 2px; margin: 0; align-self: center; cursor: pointer; }
-.pick:hover, .pick.done { border-bottom-color: transparent; }
-.pick.done { color: var(--muted); }
-.card.step[hidden] { display: none; }
+.pick:hover { border-bottom-color: transparent; }
+.booking .card[hidden] { display: none; }
+.booking .card { outline: 0; }   /* no black boundary box (Logan 2026-12-01) */
+.card.step { animation: through .35s ease-out; }   /* opens "through" the service frame, in the same place */
+@keyframes through { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card.step { animation: none; } }
 .card.step form { display: flex; flex-direction: column; justify-content: space-between; margin: 0; height: 100%; }
 .card.step h2 { font: 400 15px/1.4 var(--mono); letter-spacing: .3em; margin: 0; }
 .card.step .n { color: var(--muted); font-size: 9px; margin: 0; }
@@ -315,6 +318,8 @@ form[hidden] { display: none; }
 .card.step .go-on { border-bottom: 1px solid var(--ink); }
 .card.step .go-on:hover { border-bottom-color: transparent; }
 .card.step .go-on:disabled { opacity: .4; cursor: default; }
+.card.step .back { align-self: flex-start; color: var(--muted); font-size: 9px; }
+.card.step .back:hover { color: var(--ink); }
 .row-go { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .row-go { margin-top: 18px; }
 /* the calendar, in the middle of the frame */
@@ -342,7 +347,6 @@ form[hidden] { display: none; }
 .card.step .where-by { color: var(--muted); }
 @media (max-width: 720px) {
   /* the details frame: tighter, so the calendar, the address and send all fit */
-  .card.step form > .n:first-child { display: none; }
   .card.step h2 { font-size: 13px; }
   .card.step .cal-top { margin-bottom: 2px; }
   .card.step .cal-grid { row-gap: 0; }
@@ -353,3 +357,6 @@ form[hidden] { display: none; }
   .card.step input { padding: 3px 0; }
   .card.step .row-go { margin-top: 8px; }
   .card.step .status { min-height: 0; }
+@media (max-width: 720px) {
+  .booking:has(#services) { justify-content: center; padding: 0 18px; }   /* one frame at a time now, so it sits in the middle */
+}

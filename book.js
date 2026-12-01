@@ -121,12 +121,15 @@ if (wheel) {
   document.getElementById('cal-next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
   draw();
 
-  // "pick a date" (left frame) opens the booking details frame: the calendar, the address and the email
-  const details = document.getElementById('details'), opener = document.getElementById('open-details');
+  // "pick a date" turns the frame over to the details (calendar, address, email) in the same place; back turns it back
+  const services = document.getElementById('services'), details = document.getElementById('details');
+  const opener = document.getElementById('open-details'), back = document.getElementById('back');
   opener.addEventListener('click', () => {
-    details.hidden = false; opener.setAttribute('aria-expanded', 'true'); opener.classList.add('done');
-    details.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-    const first = grid.querySelector('button:not(:disabled)'); if (first) first.focus({ preventScroll: true });
+    services.hidden = true; details.hidden = false; opener.setAttribute('aria-expanded', 'true');
+    const first = grid.querySelector('.on') || grid.querySelector('button:not(:disabled)'); if (first) first.focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => {
+    details.hidden = true; services.hidden = false; opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true });
   });
 
   // where: an exact, checked address. the visitor types, picks one of the suggested addresses, and that pick is what is

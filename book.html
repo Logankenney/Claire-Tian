@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body class="dump">
   <aside class="side">
@@ -37,7 +37,7 @@
   <a class="ig" href="https://www.instagram.com/maisonsumika/" target="_blank" rel="noopener" aria-label="claire tian on instagram">ig</a>
 
   <main class="booking" aria-label="book a session">
-    <section class="card" aria-label="choose a service">
+    <section class="card" id="services" aria-label="choose a service">
       <span class="n" id="num">04 / 09</span>
       <div class="dial">
         <ul class="wheel" id="wheel" role="listbox" tabindex="0" aria-label="service, roll to choose"></ul>
@@ -46,10 +46,10 @@
       <button type="button" class="pick" id="open-details" aria-controls="details" aria-expanded="false">pick a date</button>
       <dl id="log" aria-live="polite"></dl>
     </section>
-    <!-- the booking details: opens from "pick a date". paper and ink, like the rest of the site (no black frame) -->
+    <!-- the booking details: "pick a date" turns the same frame over to these, in the same place; back turns it back -->
     <section class="card step" id="details" aria-labelledby="chosen" hidden>
       <form id="book" novalidate>
-        <span class="n">book</span>
+        <button type="button" class="back" id="back">&lt; back</button>
         <h2 id="chosen">full</h2>
         <div class="cal" id="cal" role="group" aria-label="pick a date">
           <div class="cal-top"><button type="button" class="cal-go" id="cal-prev" aria-label="previous month">&lt;</button><span id="cal-month" aria-live="polite"></span><button type="button" class="cal-go" id="cal-next" aria-label="next month">&gt;</button></div>
@@ -76,6 +76,6 @@
 <script src="site.js?v=20"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=3" defer></script>
-<script src="book.js?v=6"></script>
+<script src="book.js?v=7"></script>
 </body>
 </html>
