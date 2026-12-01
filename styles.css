@@ -283,7 +283,7 @@ form[hidden] { display: none; }
   border-bottom: 1px solid #5a564d; font-size: 10px; }
 .where-list li { padding: 3px 0; color: #a9a293; cursor: pointer; text-transform: lowercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .where-list li:hover, .where-list li.on { color: var(--paper); text-decoration: line-through; }
-.where-by { position: absolute; right: 0; top: 7px; font-size: 8px; color: #5a564d; pointer-events: none; }
+.where-by { position: absolute; right: 0; top: calc(100% + 2px); font-size: 8px; color: #5a564d; pointer-events: none; }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .card.ink button:disabled { opacity: .4; cursor: default; }
 
@@ -303,3 +303,4 @@ form[hidden] { display: none; }
 .card.ink .tick { color: #a9a293; font-size: 9px; margin: 0; }
 .card.ink .tick a { border-bottom: 1px solid #a9a293; }
 .card.ink .tick input { accent-color: var(--paper); width: auto; flex: none; padding: 0; }
+.where-list li.none { cursor: default; text-decoration: none; color: #5a564d; }
