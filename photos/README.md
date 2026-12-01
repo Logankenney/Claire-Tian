@@ -28,6 +28,13 @@ entry named for that exact file (for example `2026-10-20-tokyo-on-film-08.webp`)
 Anything left empty shows as a dash. `tools/photos.py` adds an entry for each new set, with the date from the file
 name, and never changes what is already written.
 
+## the same picture never shows twice
+
+`tools/photos.py` compares every photo with every other and writes `photos/same.json`: each file that is the same
+picture as another one under a different name (a tighter or shifted crop counts), with the one that shows. A copy
+is left out of home and photo dump whenever its original is there, so a page never shows one picture twice. The
+original is the one that is not a reel still. The copy's file stays, so its own page still opens.
+
 ## people
 
 people appear only in candid or unposed photographs. no posed portraits: nobody looking into the lens, arranged for the picture. if a photo is unclear, leave it out and ask.
