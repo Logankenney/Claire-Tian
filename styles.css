@@ -103,7 +103,7 @@ figcaption { padding-top: 6px; font-size: 9px; color: var(--muted); display: fle
 .sheet a.go:hover { text-decoration: none; border-bottom-color: transparent; }
 /* recent shots: the same sideways strip as work, with dates */
 .note { font-size: 9px; }
-/* photo dump: laid out like home (frames level, centred top to bottom), but the strip scrolls sideways. one line of copy sits under the photos; nothing beside or over them */
+/* a line of copy under a strip (book, pay) */
 .under { margin: 0; font-size: 14px; text-align: center; color: var(--ink); }
 @media (min-width: 721px) {
   /* on one line, centred under the row, a little below the captions and never off the bottom of the window; it stays put while the strip moves */
@@ -169,12 +169,10 @@ button.send:hover { border-bottom-color: transparent; }
   .still figure:nth-of-type(n+2) { display: none; }     /* a phone has room for one */
   .frame { height: 50vh; }
   figure:nth-of-type(even) { margin-bottom: 9vh; }
-  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below);
-     the line of copy sits just under it, the same distance below the captions as on a wide screen */
+  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below) */
   .dump .side { order: -1; }
-  body.dump::before { content: ""; flex: 1 1 0; padding-top: calc(4vh - 12px); }   /* same padding as the line below, so the two spaces match */
+  body.dump::before, body.dump::after { content: ""; flex: 1 1 0; }   /* equal space above and below the strip */
   .dump .reel { flex: none; padding: 0 18vw 0 18px; }
-  .dump .under { flex: 1 1 0; padding: calc(4vh - 12px) 18px 0; }
   /* one photograph: under the name and menu, its facts under it */
   .one { position: static; flex: 1; min-height: 0; padding: 12px 18px 18px; }
   .plate { --one-h: min(56vh, 120vw); }
@@ -251,6 +249,9 @@ form[hidden] { display: none; }
   .card { --ch: min(52vh, 110vw); padding: 14px; }
   .dial { --row: 30px; }
   .wheel li { font-size: 13px; line-height: 30px; }
+  /* the frames sit half way down what is left, now the line of copy under them is gone */
+  body.dump:has(.booking)::after { content: ""; flex: 1 1 0; }
+}
 }
 /* when: a month calendar in the booking frame. a grid of plain numbers; the chosen day turns paper coloured */
 .card.ink .lab { font-size: 9px; color: #a9a293; margin-top: 6px; }
@@ -299,3 +300,56 @@ form[hidden] { display: none; }
 .card.ink .tick a { border-bottom: 1px solid #a9a293; }
 .card.ink .tick input { accent-color: var(--paper); width: auto; flex: none; padding: 0; }
 .where-list li.none { cursor: default; text-decoration: none; color: #5a564d; }
+
+/* book: "pick a date" opens the details frame (book.html), paper and ink like everything else, calendar centred.
+   (the black frame is gone, Logan 2026-12-01) */
+.pick { font: inherit; font-size: 11px; letter-spacing: .3em; text-transform: lowercase; color: var(--ink); background: none; border: 0;
+  border-bottom: 1px solid var(--ink); padding: 0 0 2px; margin: 0; align-self: center; cursor: pointer; }
+.pick:hover, .pick.done { border-bottom-color: transparent; }
+.pick.done { color: var(--muted); }
+.card.step[hidden] { display: none; }
+.card.step form { display: flex; flex-direction: column; justify-content: space-between; margin: 0; height: 100%; }
+.card.step h2 { font: 400 15px/1.4 var(--mono); letter-spacing: .3em; margin: 0; }
+.card.step .n { color: var(--muted); font-size: 9px; margin: 0; }
+.card.step button { font: inherit; letter-spacing: inherit; text-transform: lowercase; color: var(--ink); background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.card.step .go-on { border-bottom: 1px solid var(--ink); }
+.card.step .go-on:hover { border-bottom-color: transparent; }
+.card.step .go-on:disabled { opacity: .4; cursor: default; }
+.row-go { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.row-go { margin-top: 18px; }
+/* the calendar, in the middle of the frame */
+.card.step .cal { width: min(100%, 30ch); align-self: center; font-size: 11px; }
+.card.step .cal-top { margin: 0 0 8px; }
+.card.step .cal-h { color: var(--muted); }
+.card.step .cal-grid { row-gap: 3px; }
+.card.step .cal-grid button { line-height: 1.9; color: var(--ink); }
+.card.step .cal-grid button:disabled { color: var(--line); cursor: default; }
+.card.step .cal-grid button.hol { color: var(--muted); text-decoration: line-through; opacity: .55; }
+.card.step .cal-grid button.on { background: var(--ink); color: var(--paper); }
+.card.step .cal-picked { margin: 10px 0 0; text-align: center; font-size: 9px; color: var(--muted); }
+/* step 2: the fields, on lines like the contact page */
+.card.step .fields { display: grid; gap: 4px; }
+.card.step label { font-size: 9px; color: var(--muted); margin-top: 8px; }
+.card.step input { font: inherit; letter-spacing: inherit; text-transform: none; color: var(--ink); background: transparent; border: 0;
+  border-bottom: 1px solid var(--line); border-radius: 0; padding: 5px 0; width: 100%; }
+.card.step input:focus { outline: 0; border-bottom-color: var(--ink); }
+.card.step input::placeholder { color: var(--muted); text-transform: lowercase; }
+.card.step .status { min-height: 1.7em; font-size: 9px; color: var(--muted); margin: 4px 0 0; }
+.card.step .where-list { background: var(--paper); border-bottom: 1px solid var(--line); }
+.card.step .where-list li { color: var(--muted); }
+.card.step .where-list li:hover, .card.step .where-list li.on { color: var(--ink); }
+.card.step .where-list li.none { color: var(--line); }
+.card.step .where-by { color: var(--muted); }
+@media (max-width: 720px) {
+  /* the details frame: tighter, so the calendar, the address and send all fit */
+  .card.step form > .n:first-child { display: none; }
+  .card.step h2 { font-size: 13px; }
+  .card.step .cal-top { margin-bottom: 2px; }
+  .card.step .cal-grid { row-gap: 0; }
+  .card.step .cal-grid button { line-height: 1.5; }
+  .card.step .cal-picked { margin-top: 4px; }
+  .card.step label { margin-top: 0; }
+  .card.step .fields { gap: 0; }
+  .card.step input { padding: 3px 0; }
+  .card.step .row-go { margin-top: 8px; }
+  .card.step .status { min-height: 0; }

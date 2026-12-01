@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body class="dump">
   <aside class="side">
@@ -43,37 +43,39 @@
         <ul class="wheel" id="wheel" role="listbox" tabindex="0" aria-label="service, roll to choose"></ul>
         <span class="hint" aria-hidden="true">&#8597;</span>
       </div>
+      <button type="button" class="pick" id="open-details" aria-controls="details" aria-expanded="false">pick a date</button>
       <dl id="log" aria-live="polite"></dl>
     </section>
-    <section class="card ink" aria-label="book it">
-      <span class="n">book</span>
-      <h2 id="chosen">full</h2>
+    <!-- the booking details: opens from "pick a date". paper and ink, like the rest of the site (no black frame) -->
+    <section class="card step" id="details" aria-labelledby="chosen" hidden>
       <form id="book" novalidate>
-        <span class="lab" id="when-label">when</span>
-        <div class="cal" id="cal" role="group" aria-labelledby="when-label">
+        <span class="n">book</span>
+        <h2 id="chosen">full</h2>
+        <div class="cal" id="cal" role="group" aria-label="pick a date">
           <div class="cal-top"><button type="button" class="cal-go" id="cal-prev" aria-label="previous month">&lt;</button><span id="cal-month" aria-live="polite"></span><button type="button" class="cal-go" id="cal-next" aria-label="next month">&gt;</button></div>
           <div class="cal-grid" id="cal-grid"></div>
-          <div class="cal-foot"><span id="cal-picked">no date yet</span><button type="button" class="cal-any" id="cal-any" aria-pressed="false">whenever</button></div>
+          <p class="cal-picked" id="cal-picked" aria-live="polite">pick a date. holidays are off.</p>
         </div>
-        <label for="where">where</label>
-        <div class="where">
-          <input id="where" name="where" placeholder="search an address" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list">
-          <ul class="where-list" id="where-list" role="listbox" hidden></ul>
-          <span class="where-by" id="where-by"></span>
+        <div class="fields">
+          <label for="where">where</label>
+          <div class="where">
+            <input id="where" name="where" placeholder="search an address" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list">
+            <ul class="where-list" id="where-list" role="listbox" hidden></ul>
+            <span class="where-by" id="where-by"></span>
+          </div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="you">you</label><input id="you" name="you" type="email" placeholder="email" autocomplete="email" inputmode="email" spellcheck="false">
+          <div class="row-go"><button type="submit" class="go-on" id="book-send">send</button></div>
+          <p class="status" id="book-status" role="status" aria-live="polite"></p>
         </div>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label for="you">you</label><input id="you" name="you" type="email" placeholder="email" autocomplete="email" inputmode="email" spellcheck="false">
-        <button type="submit" id="book-send">send</button>
-        <p class="status" id="book-status" role="status" aria-live="polite"></p>
+        <span class="n">we will confirm the booking</span>
       </form>
-      <span class="n">she replies in 2 to 3 days. or not.</span>
     </section>
   </main>
-  <p class="under">pick one. she might say yes.</p>
 
-<script src="site.js?v=19"></script>
+<script src="site.js?v=20"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=3" defer></script>
-<script src="book.js?v=5"></script>
+<script src="book.js?v=6"></script>
 </body>
 </html>
