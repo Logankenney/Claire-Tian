@@ -211,9 +211,6 @@ form[hidden] { display: none; }
 /* "book": one word, tiny and grey, beside "ig" in the corner of every page */
 .bk { position: fixed; right: 52px; bottom: 18px; font-size: 9px; color: var(--muted); z-index: 4; }
 .bk:hover, .bk[aria-current] { color: var(--ink); }
-/* booking is not live yet (Logan, 2026-11-30): the link stays hidden until supabase, resend and stripe are set up
-   (supabase/README.md). to switch booking on, delete the next line. */
-.bk { display: none; }
 
 /* book (book.html): two portrait frames side by side, like the strip on photo dump.
    the first is a wheel: roll it to choose a service, its log shows under it. the second, black, takes the booking. */
