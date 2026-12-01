@@ -248,7 +248,7 @@ form[hidden] { display: none; }
   .booking { position: static; flex: none; height: calc(min(52vh, 110vw) + 16px); justify-content: flex-start; padding: 0 18vw 0 18px; gap: 8vw; }
   .card { --ch: min(52vh, 110vw); padding: 14px; }
   .dial { --row: 30px; }
-  .wheel li { font-size: 13px; line-height: 30px; }
+  .wheel li { font-size: 13px; line-height: 30px; letter-spacing: .16em; padding-right: 12px; }
   /* the frames sit half way down what is left, now the line of copy under them is gone */
   body.dump:has(.booking)::after { content: ""; flex: 1 1 0; }
 }
