@@ -9,8 +9,8 @@ const MAPS_KEY = "";
 
 // the services and what each includes. prices are the business plan's (legal pack rev b, schedules s1 to s4)
 const SERVICES = [
-  { name: 'photo walk', tag: 'entry', log: [['time', '90 min'], ['film', '1 roll, yours'], ['people', 'small group'], ['fee', '45 each']] },
-  { name: 'mini',       tag: 'entry', log: [['time', '30 min'], ['film', '1 roll'], ['scans', '10–12'], ['fee', '150']] },
+  { name: 'photo walk', log: [['time', '90 min'], ['film', '1 roll, yours'], ['people', 'small group'], ['fee', '45 each']] },
+  { name: 'mini',       log: [['time', '30 min'], ['film', '1 roll'], ['scans', '10–12'], ['fee', '150']] },
   { name: 'half day',   log: [['time', '1 hour'], ['film', '2 rolls'], ['scans', '25–35'], ['fee', '350']] },
   { name: 'all day',    log: [['time', '6 hours'], ['film', '8 rolls'], ['what', 'an ordinary day'], ['fee', '1,200']] },
   { name: 'a walk in the park', log: [['time', '2 hours'], ['film', '4 rolls'], ['fee', '950']] },
@@ -21,7 +21,7 @@ const SERVICES = [
 
 const wheel = document.getElementById('wheel');
 if (wheel) {
-  const num = document.getElementById('num'), log = document.getElementById('log');
+  const log = document.getElementById('log');
   const chosen = document.getElementById('chosen');
   const items = SERVICES.map((s, i) => {
     const li = document.createElement('li');
@@ -37,7 +37,6 @@ if (wheel) {
     const s = SERVICES[i];
     items.forEach((li, k) => li.setAttribute('aria-selected', k === i));
     wheel.setAttribute('aria-activedescendant', 'svc-' + i);
-    num.textContent = s.tag || '';   // no counter (Logan 2026-12-01); only the entry tag
     log.innerHTML = '';
     s.log.forEach(([k, v]) => {
       const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
