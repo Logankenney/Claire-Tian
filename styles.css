@@ -103,7 +103,7 @@ figcaption { padding-top: 6px; font-size: 9px; color: var(--muted); display: fle
 .sheet a.go:hover { text-decoration: none; border-bottom-color: transparent; }
 /* recent shots: the same sideways strip as work, with dates */
 .note { font-size: 9px; }
-/* photo dump: laid out like home (frames level, centred top to bottom), but the strip scrolls sideways. one line of copy sits under the photos; nothing beside or over them */
+/* a line of copy under a strip (book, pay) */
 .under { margin: 0; font-size: 14px; text-align: center; color: var(--ink); }
 @media (min-width: 721px) {
   /* on one line, centred under the row, a little below the captions and never off the bottom of the window; it stays put while the strip moves */
@@ -169,12 +169,10 @@ button.send:hover { border-bottom-color: transparent; }
   .still figure:nth-of-type(n+2) { display: none; }     /* a phone has room for one */
   .frame { height: 50vh; }
   figure:nth-of-type(even) { margin-bottom: 9vh; }
-  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below);
-     the line of copy sits just under it, the same distance below the captions as on a wide screen */
+  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below) */
   .dump .side { order: -1; }
-  body.dump::before { content: ""; flex: 1 1 0; padding-top: calc(4vh - 12px); }   /* same padding as the line below, so the two spaces match */
+  body.dump::before, body.dump::after { content: ""; flex: 1 1 0; }   /* equal space above and below the strip */
   .dump .reel { flex: none; padding: 0 18vw 0 18px; }
-  .dump .under { flex: 1 1 0; padding: calc(4vh - 12px) 18px 0; }
   /* one photograph: under the name and menu, its facts under it */
   .one { position: static; flex: 1; min-height: 0; padding: 12px 18px 18px; }
   .plate { --one-h: min(56vh, 120vw); }

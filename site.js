@@ -35,9 +35,8 @@ async function photoList() {
   return names;
 }
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
-// the caption on every photo, home and photo dump alike: "35mm". no numbers, no dates.
-const NOTE = '35mm';
-const figure = (name, note, link) => {
+// photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
+const figure = (name, link) => {
   const f = document.createElement('figure');
   // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
   // on home it is not: the photos there are only looked at
@@ -45,9 +44,7 @@ const figure = (name, note, link) => {
   if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
   const img = new Image(); img.src = 'photos/' + encodeURIComponent(name); img.alt = describe(name); img.loading = 'lazy';
   frame.append(img);
-  const cap = document.createElement('figcaption');
-  const b = document.createElement('span'); b.textContent = note;
-  cap.append(b); f.append(frame, cap);
+  f.append(frame);
   return f;
 };
 
@@ -56,7 +53,7 @@ if (reel) (async () => {
   const names = await photoList();
   if (names.length) {
     reel.querySelectorAll('figure').forEach(f => f.remove());
-    names.forEach(name => reel.append(figure(name, NOTE)));
+    names.forEach(name => reel.append(figure(name)));
   }
   const figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
@@ -80,7 +77,7 @@ if (recent) (async () => {
   const names = (await photoList()).slice().reverse().slice(0, RECENT);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
-  names.forEach(name => recent.append(figure(name, NOTE, true)));
+  names.forEach(name => recent.append(figure(name, true)));
 })();
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
