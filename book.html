@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>book · claire tian</title>
 <meta name="description" content="book claire tian. film sessions, photo walks, city hall, weddings. nyc.">
 <link rel="canonical" href="https://www.claire-tian.com/book.html">
@@ -22,58 +26,60 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body class="dump">
   <aside class="side">
     <h1 class="name"><a href="./">claire tian</a></h1>
     <nav aria-label="Main">
       <a href="recent.html">photo dump</a>
+      <a href="book.html" aria-current="page">book</a>
       <a href="contact.html">contact</a>
     </nav>
     <div class="foot">© <span id="yr"></span> claire tian.<br>all rights reserved.<br><a class="pv" href="privacy.html">privacy</a> <a class="pv acct" href="account.html">join</a></div>
   </aside>
-  <a class="bk" href="book.html" aria-current="page">book</a>
   <a class="ig" href="https://www.instagram.com/maisonsumika/" target="_blank" rel="noopener" aria-label="claire tian on instagram">ig</a>
 
   <main class="booking" aria-label="book a session">
-    <section class="card" aria-label="choose a service">
+    <section class="card" id="services" aria-label="choose a service">
       <span class="n" id="num">04 / 09</span>
       <div class="dial">
         <ul class="wheel" id="wheel" role="listbox" tabindex="0" aria-label="service, roll to choose"></ul>
         <span class="hint" aria-hidden="true">&#8597;</span>
       </div>
+      <button type="button" class="pick" id="open-details" aria-controls="details" aria-expanded="false">pick a date</button>
       <dl id="log" aria-live="polite"></dl>
     </section>
-    <section class="card ink" aria-label="book it">
-      <span class="n">book</span>
-      <h2 id="chosen">full</h2>
+    <!-- the booking details: "pick a date" turns the same frame over to these, in the same place; back turns it back -->
+    <section class="card step" id="details" aria-labelledby="chosen" hidden>
       <form id="book" novalidate>
-        <span class="lab" id="when-label">when</span>
-        <div class="cal" id="cal" role="group" aria-labelledby="when-label">
+        <button type="button" class="back" id="back">&lt; back</button>
+        <h2 id="chosen">full</h2>
+        <div class="cal" id="cal" role="group" aria-label="pick a date">
           <div class="cal-top"><button type="button" class="cal-go" id="cal-prev" aria-label="previous month">&lt;</button><span id="cal-month" aria-live="polite"></span><button type="button" class="cal-go" id="cal-next" aria-label="next month">&gt;</button></div>
           <div class="cal-grid" id="cal-grid"></div>
-          <div class="cal-foot"><span id="cal-picked">no date yet</span><button type="button" class="cal-any" id="cal-any" aria-pressed="false">whenever</button></div>
+          <p class="cal-picked" id="cal-picked" aria-live="polite">pick a date. holidays are off.</p>
         </div>
-        <label for="where">where</label>
-        <div class="where">
-          <input id="where" name="where" placeholder="search an address" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list">
-          <ul class="where-list" id="where-list" role="listbox" hidden></ul>
-          <span class="where-by" id="where-by"></span>
+        <div class="fields">
+          <label for="where">where</label>
+          <div class="where">
+            <input id="where" name="where" placeholder="search an address" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-list">
+            <ul class="where-list" id="where-list" role="listbox" hidden></ul>
+            <span class="where-by" id="where-by"></span>
+          </div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="you">you</label><input id="you" name="you" type="email" placeholder="email" autocomplete="email" inputmode="email" spellcheck="false">
+          <div class="row-go"><button type="submit" class="go-on" id="book-send">send</button></div>
+          <p class="status" id="book-status" role="status" aria-live="polite"></p>
         </div>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label for="you">you</label><input id="you" name="you" type="email" placeholder="email" autocomplete="email" inputmode="email" spellcheck="false">
-        <button type="submit" id="book-send">send</button>
-        <p class="status" id="book-status" role="status" aria-live="polite"></p>
+        <span class="n">we will confirm the booking</span>
       </form>
-      <span class="n">she replies in 2 to 3 days. or not.</span>
     </section>
   </main>
-  <p class="under">pick one. she might say yes.</p>
 
 <script src="site.js?v=21"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=3" defer></script>
-<script src="book.js?v=5"></script>
+<script src="book.js?v=7"></script>
 </body>
 </html>

@@ -66,14 +66,40 @@ if (wheel) {
   const want = SERVICES.findIndex(s => s.name.replace(/ /g, '-') === decodeURIComponent(location.hash.slice(1)));
   requestAnimationFrame(() => { go(want >= 0 ? want : 3, false); turn(); });
 
-  // when: a small month calendar. past days and today can't be picked; "whenever" clears the date.
-  const grid = document.getElementById('cal-grid'), monthEl = document.getElementById('cal-month');
-  const picked = document.getElementById('cal-picked'), any = document.getElementById('cal-any');
+  // pick a date: a month calendar. past days, today and holidays can't be picked.
+  // holidays: us federal holidays (on the day and the day off when one falls on a weekend), plus christmas eve,
+  // new year's eve, easter sunday and the day after thanksgiving. keep in step with supabase/functions/book/index.ts.
+  const grid = document.getElementById('cal-grid'), monthEl = document.getElementById('cal-month'), picked = document.getElementById('cal-picked');
   const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   const DAYS = ['m','t','w','t','f','s','s'];
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  let view = new Date(today.getFullYear(), today.getMonth(), 1), when = null, whenever = false;
+  let view = new Date(today.getFullYear(), today.getMonth(), 1), when = null;
   const say = d => ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  const key = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  const nth = (y, m, wd, n) => { const d = new Date(y, m, 1); d.setDate(1 + (wd - d.getDay() + 7) % 7 + (n - 1) * 7); return d; };   // n-th weekday of a month
+  const lastWd = (y, m, wd) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - (d.getDay() - wd + 7) % 7); return d; };
+  const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const holidayCache = {};
+  const holidays = y => {
+    if (holidayCache[y]) return holidayCache[y];
+    const h = {}, add = (d, name) => { h[key(d)] = h[key(d)] || name; };
+    const fixed = (m, day, name) => {                                              // the day, and the weekday off when it falls on a weekend
+      const d = new Date(y, m, day); add(d, name);
+      if (d.getDay() === 6) add(new Date(y, m, day - 1), name + ' (observed)');
+      if (d.getDay() === 0) add(new Date(y, m, day + 1), name + ' (observed)');
+    };
+    fixed(0, 1, "new year's day"); fixed(5, 19, 'juneteenth'); fixed(6, 4, 'independence day'); fixed(10, 11, 'veterans day'); fixed(11, 25, 'christmas');
+    add(new Date(y, 11, 24), 'christmas eve'); add(new Date(y, 11, 31), "new year's eve");
+    if (new Date(y + 1, 0, 1).getDay() === 6) add(new Date(y, 11, 31), "new year's day (observed)");
+    add(nth(y, 0, 1, 3), 'martin luther king jr. day'); add(nth(y, 1, 1, 3), "presidents' day"); add(lastWd(y, 4, 1), 'memorial day');
+    add(nth(y, 8, 1, 1), 'labor day'); add(nth(y, 9, 1, 2), 'columbus day');
+    const tg = nth(y, 10, 4, 4); add(tg, 'thanksgiving'); add(new Date(y, 10, tg.getDate() + 1), 'day after thanksgiving');
+    add(easter(y), 'easter');
+    return (holidayCache[y] = h);
+  };
+  const holiday = d => holidays(d.getFullYear())[key(d)];
   const draw = () => {
     monthEl.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
     document.getElementById('cal-prev').disabled = view <= new Date(today.getFullYear(), today.getMonth(), 1);
@@ -82,18 +108,29 @@ if (wheel) {
     const lead = (view.getDay() + 6) % 7, last = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
     for (let i = 0; i < lead; i++) grid.append(document.createElement('span'));
     for (let n = 1; n <= last; n++) {
-      const d = new Date(view.getFullYear(), view.getMonth(), n), b = document.createElement('button');
-      b.type = 'button'; b.textContent = n; b.setAttribute('aria-label', say(d));
+      const d = new Date(view.getFullYear(), view.getMonth(), n), b = document.createElement('button'), hol = holiday(d);
+      b.type = 'button'; b.textContent = n; b.setAttribute('aria-label', say(d) + (hol ? ', ' + hol + ', closed' : ''));
       if (d <= today) b.disabled = true;
-      if (when && +d === +when) { b.className = 'on'; b.setAttribute('aria-pressed', 'true'); }
-      b.addEventListener('click', () => { when = d; whenever = false; any.setAttribute('aria-pressed', 'false'); picked.textContent = say(d); draw(); });
+      if (hol) { b.disabled = true; b.classList.add('hol'); b.title = hol; }
+      if (when && +d === +when) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+      b.addEventListener('click', () => { when = d; picked.textContent = say(d); document.getElementById('book-status').textContent = ''; draw(); grid.querySelector('.on')?.focus(); });
       grid.append(b);
     }
   };
   document.getElementById('cal-prev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); });
   document.getElementById('cal-next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
-  any.addEventListener('click', () => { whenever = !whenever; when = whenever ? null : when; any.setAttribute('aria-pressed', whenever); picked.textContent = whenever ? 'whenever' : 'no date yet'; draw(); });
   draw();
+
+  // "pick a date" turns the frame over to the details (calendar, address, email) in the same place; back turns it back
+  const services = document.getElementById('services'), details = document.getElementById('details');
+  const opener = document.getElementById('open-details'), back = document.getElementById('back');
+  opener.addEventListener('click', () => {
+    services.hidden = true; details.hidden = false; opener.setAttribute('aria-expanded', 'true');
+    const first = grid.querySelector('.on') || grid.querySelector('button:not(:disabled)'); if (first) first.focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => {
+    details.hidden = true; services.hidden = false; opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true });
+  });
 
   // where: an exact, checked address. the visitor types, picks one of the suggested addresses, and that pick is what is
   // sent (with its map point). google places once MAPS_KEY is set; until then openstreetmap (photon, no key needed).
@@ -188,19 +225,19 @@ if (wheel) {
     e.preventDefault();
     const status = document.getElementById('book-status'), send = document.getElementById('book-send');
     const f = form.elements, email = f.you.value.trim();
-    if (!when && !whenever) { status.textContent = 'pick a day, or whenever.'; return; }
+    if (!when) { status.textContent = 'pick a date first.'; return; }
     if (!place && down && where.value.trim().length > 3) place = { place: where.value.trim() };
     if (!place) { status.textContent = where.value.trim() ? 'pick your address from the list, so it is exact.' : 'where. type an address and pick it from the list.'; where.focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { status.textContent = 'an email, so she can say no.'; f.you.focus(); return; }
     const s = SERVICES[at];
-    const booking = Object.assign({ service: s.name, day: when ? iso(when) : '', email, place: place.place, website: f.website.value }, place || {});
+    const booking = Object.assign({ service: s.name, day: iso(when), email, place: place.place, website: f.website.value }, place || {});
     send.disabled = true; status.textContent = 'sending...';
     try {
       const r = await fetch(BOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(booking) });
       const out = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(out.error || 'it did not send.');
       // the payment page reads the booking from here; nothing personal goes in the address bar but the ref
-      try { sessionStorage.setItem('ct-booking', JSON.stringify(Object.assign({ ref: out.ref, fee_cents: out.fee_cents, price: (s.log.find(([k]) => k === 'fee') || [, ''])[1], when: when ? say(when) : 'whenever' }, booking))); } catch (er) {}
+      try { sessionStorage.setItem('ct-booking', JSON.stringify(Object.assign({ ref: out.ref, fee_cents: out.fee_cents, price: (s.log.find(([k]) => k === 'fee') || [, ''])[1], when: say(when) }, booking))); } catch (er) {}
       location.href = 'pay.html?ref=' + encodeURIComponent(out.ref);
     } catch (er) {
       send.disabled = false;
