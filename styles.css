@@ -103,7 +103,7 @@ figcaption { padding-top: 6px; font-size: 9px; color: var(--muted); display: fle
 .sheet a.go:hover { text-decoration: none; border-bottom-color: transparent; }
 /* recent shots: the same sideways strip as work, with dates */
 .note { font-size: 9px; }
-/* photo dump: laid out like home (frames level, centred top to bottom), but the strip scrolls sideways. one line of copy sits under the photos; nothing beside or over them */
+/* a line of copy under a strip (book, pay) */
 .under { margin: 0; font-size: 14px; text-align: center; color: var(--ink); }
 @media (min-width: 721px) {
   /* on one line, centred under the row, a little below the captions and never off the bottom of the window; it stays put while the strip moves */
@@ -169,12 +169,10 @@ button.send:hover { border-bottom-color: transparent; }
   .still figure:nth-of-type(n+2) { display: none; }     /* a phone has room for one */
   .frame { height: 50vh; }
   figure:nth-of-type(even) { margin-bottom: 9vh; }
-  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below);
-     the line of copy sits just under it, the same distance below the captions as on a wide screen */
+  /* photo dump: the strip is as tall as its photos and sits half way down what is left (equal space above and below) */
   .dump .side { order: -1; }
-  body.dump::before { content: ""; flex: 1 1 0; padding-top: calc(4vh - 12px); }   /* same padding as the line below, so the two spaces match */
+  body.dump::before, body.dump::after { content: ""; flex: 1 1 0; }   /* equal space above and below the strip */
   .dump .reel { flex: none; padding: 0 18vw 0 18px; }
-  .dump .under { flex: 1 1 0; padding: calc(4vh - 12px) 18px 0; }
   /* one photograph: under the name and menu, its facts under it */
   .one { position: static; flex: 1; min-height: 0; padding: 12px 18px 18px; }
   .plate { --one-h: min(56vh, 120vw); }
@@ -207,3 +205,100 @@ button.text:hover { color: var(--ink); text-decoration: line-through; }
 form[hidden] { display: none; }
 .foot .acct { margin-left: 1.2em; }
 @media (max-width: 720px) { .foot .acct { margin-left: 14px; } }
+
+/* "book": one word, tiny and grey, beside "ig" in the corner of every page */
+.bk { position: fixed; right: 52px; bottom: 18px; font-size: 9px; color: var(--muted); z-index: 4; }
+.bk:hover, .bk[aria-current] { color: var(--ink); }
+
+/* book (book.html): two portrait frames side by side, like the strip on photo dump.
+   the first is a wheel: roll it to choose a service, its log shows under it. the second, black, takes the booking. */
+.booking { position: fixed; inset: 0 0 0 var(--side); display: flex; align-items: center; justify-content: center; gap: var(--frame-gap);
+  padding: 22px 3vw 22px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.booking::-webkit-scrollbar { display: none; }
+.card { --ch: var(--frame-h); flex: 0 0 auto; height: var(--ch); width: calc(var(--ch) * 2 / 3); outline: 1px solid var(--ink); outline-offset: 5px;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 18px; position: relative; }
+.card .n { color: var(--muted); font-size: 9px; }
+.card dl { margin: 0; font-size: 10px; min-height: calc(4 * 1.7em); display: flex; flex-direction: column; justify-content: flex-end; }
+.card dl div { display: flex; align-items: baseline; }
+.card dt { color: var(--muted); flex: 1; display: flex; }
+.card dt::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted var(--muted); opacity: .7; transform: translateY(-3px); }
+.card dd { margin: 0; }
+/* the wheel: five rows show; the middle one, in black, is the choice */
+.dial { position: relative; --row: 34px; }
+.wheel { list-style: none; margin: 0; padding: calc(var(--row) * 2) 0; height: calc(var(--row) * 5); overflow-y: scroll; scrollbar-width: none;
+  scroll-snap-type: y mandatory; perspective: 260px; perspective-origin: 15% 50%; outline: none; cursor: ns-resize;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel li { height: var(--row); line-height: var(--row); scroll-snap-align: center; font: 400 15px/34px var(--mono); letter-spacing: .3em; color: var(--muted);
+  white-space: nowrap; transform-origin: 50% 50%; cursor: pointer; }
+.wheel li[aria-selected=true] { color: var(--ink); }
+.wheel:focus-visible + .hint, .dial:hover .hint { color: var(--ink); }
+.hint { position: absolute; right: 0; top: calc(var(--row) * 2.5); transform: translateY(-50%); font-size: 9px; color: var(--muted); pointer-events: none; }
+/* the booking frame: black, the paper colour on it */
+.card.ink { background: var(--ink); color: var(--paper); }
+.card.ink .n, .card.ink dt, .card.ink label, .card.ink .status { color: #a9a293; }
+.card.ink h2 { font: 400 15px/1.4 var(--mono); letter-spacing: .3em; margin: 0; }
+.card.ink form { margin: 0; gap: 4px; }
+.card.ink input { font: inherit; letter-spacing: inherit; text-transform: none; color: var(--paper); background: transparent; border: 0; border-bottom: 1px solid #5a564d; padding: 5px 0; width: 100%; border-radius: 0; }
+.card.ink input:focus { outline: 0; border-bottom-color: var(--paper); }
+.card.ink input::placeholder { color: #7d776a; text-transform: lowercase; }
+.card.ink label { font-size: 9px; margin-top: 6px; }
+.card.ink button { justify-self: start; font: inherit; letter-spacing: inherit; text-transform: lowercase; color: var(--paper); background: none; border: 0; border-bottom: 1px solid var(--paper); padding: 0; margin-top: 12px; cursor: pointer; }
+.card.ink button:hover { border-bottom-color: transparent; }
+.card.ink .status { min-height: 1.7em; font-size: 9px; }
+.booking-under { left: var(--side); }
+@media (max-width: 720px) {
+  .bk { right: 44px; bottom: 14px; }
+  /* phones: the two frames run sideways, swipe from the wheel to the form */
+  .booking { position: static; flex: none; height: calc(min(52vh, 110vw) + 16px); justify-content: flex-start; padding: 0 18vw 0 18px; gap: 8vw; }
+  .card { --ch: min(52vh, 110vw); padding: 14px; }
+  .dial { --row: 30px; }
+  .wheel li { font-size: 13px; line-height: 30px; }
+}
+/* when: a month calendar in the booking frame. a grid of plain numbers; the chosen day turns paper coloured */
+.card.ink .lab { font-size: 9px; color: #a9a293; margin-top: 6px; }
+.cal { font-size: 10px; }
+.cal button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.card.ink .cal button { margin: 0; border: 0; }
+.cal-top { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 4px; }
+.cal-go:disabled { opacity: .25; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; row-gap: 1px; }
+.cal-h { color: #7d776a; font-size: 9px; }
+.cal-grid button { line-height: 1.75; }
+.cal-grid button:hover:not(:disabled) { text-decoration: line-through; }
+.cal-grid button:disabled { color: #4d4a43; cursor: default; }
+.cal-grid button.on { background: var(--paper); color: var(--ink); }
+.cal-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; border-bottom: 1px solid #5a564d; padding-bottom: 5px; color: #a9a293; font-size: 9px; }
+.card.ink .cal-any { color: #a9a293; }
+.card.ink .cal-any[aria-pressed=true] { color: var(--paper); text-decoration: line-through; }
+.card.ink h2 { margin: 0 0 2px; }
+@media (max-width: 720px) { .cal-grid button { line-height: 1.55; } }
+.cal-grid button { justify-self: center; min-width: 2.6ch; text-align: center; }
+.cal-grid button.on:hover { text-decoration: none; }
+/* where: the address search's own list, on the black frame, under the line */
+.where { position: relative; }
+.where-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 2; list-style: none; margin: 0; padding: 4px 0; background: var(--ink);
+  border-bottom: 1px solid #5a564d; font-size: 10px; }
+.where-list li { padding: 3px 0; color: #a9a293; cursor: pointer; text-transform: lowercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.where-list li:hover, .where-list li.on { color: var(--paper); text-decoration: line-through; }
+.where-by { position: absolute; right: 0; top: calc(100% + 2px); font-size: 8px; color: #5a564d; pointer-events: none; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.card.ink button:disabled { opacity: .4; cursor: default; }
+
+/* pay (pay.html): the ticket on the left, the fee and the ways to pay on the black frame */
+.ticket dl { min-height: 0; }
+.ticket h2, .card.ink .big { font: 400 15px/1.4 var(--mono); letter-spacing: .3em; margin: 0; }
+.ticket .stub { border-top: 1px dashed var(--ink); padding-top: 10px; font-size: 9px; color: var(--muted); display: flex; justify-content: space-between; }
+.ticket dd { text-align: right; max-width: 70%; overflow-wrap: anywhere; }
+.ways { list-style: none; margin: 0; padding: 0; }
+.ways li { display: flex; align-items: baseline; }
+.ways a, .ways span.off { flex: 1; display: flex; padding: 3px 0; }
+.ways a::after, .ways span.off::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted #5a564d; transform: translateY(-3px); }
+.ways a { color: var(--paper); }
+.ways .off, .ways .soon { color: #5a564d; }
+.ways .how { font-size: 9px; color: #a9a293; }
+.pay-off .ways a { pointer-events: none; color: #5a564d; }
+.card.ink .tick { color: #a9a293; font-size: 9px; margin: 0; }
+.card.ink .tick a { border-bottom: 1px solid #a9a293; }
+.card.ink .tick input { accent-color: var(--paper); width: auto; flex: none; padding: 0; }
+.where-list li.none { cursor: default; text-decoration: none; color: #5a564d; }

@@ -16,7 +16,7 @@ rm -rf dist && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/web"
 cp "$BIN" "$APP/Contents/MacOS/ClaireTianCRM"
 sed -e "s/VERSION/$VERSION/" -e "s/BUILD/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
 # the crm screen: the same files the website serves
-cp ../crm.html ../crm.css ../crm.js ../auth.js "$APP/Contents/Resources/web/"
+cp ../crm.html ../crm.css ../crm.js ../crm-bookings.js ../auth.js "$APP/Contents/Resources/web/"
 
 # icon, from icon.png (1024 x 1024)
 if [ -f icon.png ]; then
