@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code.",
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "cookies": [],
   "storage": [
     {
@@ -91,6 +91,12 @@
       "what": "takes the booking fee by card, apple pay, google pay (on stripe's own page)",
       "receives": "payment details, email, the booking ref",
       "cookies": "on stripe's page only"
+    },
+    {
+      "name": "Photon (OpenStreetMap, by komoot)",
+      "what": "address search on the book page while no google maps key is set",
+      "receives": "what is typed in \"where\", ip address, browser details",
+      "cookies": "none"
     }
   ]
 }

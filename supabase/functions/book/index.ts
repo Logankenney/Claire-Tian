@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
   const to = Deno.env.get("BOOKING_NOTIFY_TO"), key = Deno.env.get("RESEND_API_KEY");
   if (to && key) {
     const when = day ? new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).toLowerCase() : "whenever";
-    const map = row.lat != null ? `https://www.google.com/maps/search/?api=1&query=${row.lat},${row.lng}` + (row.place_id ? `&query_place_id=${encodeURIComponent(row.place_id)}` : "") : "";
+    const map = row.lat != null ? `https://www.google.com/maps/search/?api=1&query=${row.lat},${row.lng}` + (row.place_id && !row.place_id.startsWith("osm:") ? `&query_place_id=${encodeURIComponent(row.place_id)}` : "") : "";
     const lines: [string, string][] = [["ref", saved.ref], ["what", service + " · " + price], ["when", when], ["where", place || "?"], ["email", email],
       [fee < FEE || service === "mini" ? "paid in full" : "booking fee", "$" + (fee / 100).toFixed(0) + " (not paid yet)"], ["member", member ? "yes" : "no"]];
     const r = await fetch("https://api.resend.com/emails", {
