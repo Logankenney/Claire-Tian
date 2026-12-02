@@ -1,0 +1,10 @@
+{
+  "about": "Google Search Console state for www.claire-tian.com. tools/weekly_report.py reads this every week; week.json can override it with a \"search_console\" block. Record each change from Google's own Search Console emails (sender sc-noreply@google.com), with the date.",
+  "property": "https://www.claire-tian.com/",
+  "verified": "2026-11-26",
+  "verified_source": "Search Console email 'Get started using Search Console with https://www.claire-tian.com/', 2026-11-26",
+  "data_since": "2026-11-29",
+  "data_since_source": "Search Console email 'Monitor the Google Search traffic to https://www.claire-tian.com/', 2026-12-01",
+  "sitemap_submitted": null,
+  "updated": "2026-12-02"
+}

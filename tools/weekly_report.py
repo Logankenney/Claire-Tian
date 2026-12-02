@@ -16,7 +16,8 @@
 Logan 2026-11-28 07:03Z: "increase the readability of the report, include more visuals, highlight issues with
 sub-tasks to resolve those issues, high priority emails, agent completed processes as well as everything currently
 included ... expand upon the user access information, create a cookies register - follow the ip".
-The SEO section and the cookies register check are made here from the site files in this repository. Standard library only.
+The SEO section and the cookies register check are made here from the site files in this repository; the Search Console
+state comes from docs/search-console.json (or a "search_console" block in --data). Standard library only.
 """
 import argparse, datetime, json, pathlib, re
 from zoneinfo import ZoneInfo
@@ -105,6 +106,19 @@ def load_json(path, default):
     return json.loads(pathlib.Path(path).read_text()) if path else default
 
 
+def search_console(d):
+    """Search Console state: docs/search-console.json (recorded from Google's own emails), overridden by a
+    "search_console" block in week.json. Returns {} when nothing says the site is verified."""
+    path = ROOT / "docs" / "search-console.json"
+    sc = json.loads(path.read_text()) if path.exists() else {}
+    week = d.get("search_console")
+    if isinstance(week, dict):
+        sc = {**sc, **week}
+    elif week:
+        sc.setdefault("verified", "on record")
+    return sc if sc.get("verified") else {}
+
+
 # --- checks made from the site files --------------------------------------------------------------------------
 
 def seo_checks():
@@ -188,6 +202,19 @@ def storage_checks():
     return "\n".join(text), unregistered
 
 
+def search_text(sc):
+    """Section 7's Google search lines."""
+    if not sc:
+        return "Google search clicks, impressions and positions appear here once Google Search Console is set up for claire-tian.com."
+    head = f"**Google Search Console:** connected, verified {sc['verified']}"
+    if sc.get("data_since"):
+        head += f"; Google has collected search data since {sc['data_since']}"
+    rows = [(k, n(sc[k])) for k in ("clicks", "impressions", "ctr", "position", "indexed_pages") if sc.get(k) is not None]
+    if rows:
+        return head + ".\n\n" + table(["Google search (this week)", ""], [(k.replace("_", " "), v) for k, v in rows])
+    return head + ". Clicks, impressions and positions are not in this week's data yet."
+
+
 # --- the report -------------------------------------------------------------------------------------------------
 
 def main():
@@ -208,6 +235,7 @@ def main():
     week0 = datetime.date.fromisoformat(d["week_start"])
     has_data = bool(t.get("views"))
     seo_text, seo_score, seo_issues = seo_checks()
+    sc = search_console(d)
     storage_text, unregistered = storage_checks()
     emails = load_json(a.emails, [])
     agents = load_json(a.agents, [])
@@ -218,13 +246,18 @@ def main():
         issues.append({"title": "Search listing text needs work", "severity": "medium", "area": "SEO",
                        "why": f"{len(seo_issues)} thing(s) to fix in how the pages show up in search results.",
                        "subtasks": [f"Fix: {s}" for s in seo_issues[:5]] + ["Re-check in next Friday's report"]})
-    if not d.get("search_console"):
+    if not sc:
         issues.append({"title": "Google Search Console not connected", "severity": "high", "area": "SEO",
                        "why": "Without it Google may not index the site, and the report has no search clicks or rankings.",
                        "subtasks": ["Open search.google.com/search-console and add www.claire-tian.com (the verification file is already on the site)",
                                     "Submit https://www.claire-tian.com/sitemap.xml",
                                     "Request indexing of the home page",
-                                    "Tell Claude it is done so the report starts reading it"]})
+                                    "Record it in docs/search-console.json so the report starts reading it"]})
+    elif sc.get("sitemap_submitted") is not True:
+        issues.append({"title": "Sitemap not confirmed in Search Console", "severity": "low", "area": "SEO",
+                       "why": f"Search Console is connected (verified {sc['verified']}), but nothing on record shows the sitemap was submitted.",
+                       "subtasks": ["In Search Console > Sitemaps, submit https://www.claire-tian.com/sitemap.xml (skip if it is already listed)",
+                                    "Set sitemap_submitted to true in docs/search-console.json"]})
     if d.get("not_found"):
         issues.append({"title": "Broken links (404) were visited", "severity": "medium", "area": "Site health",
                        "why": ", ".join(x["path"] for x in d["not_found"][:5]),
@@ -250,7 +283,7 @@ def main():
     traffic = "none" if not has_data else "good" if v >= pv else "watch"
     enquiries = "good" if t.get("contact_sends") else "watch" if has_data else "none"
     seo_light = "good" if seo_score >= 85 else "watch" if seo_score >= 60 else "act"
-    search = "good" if d.get("search_console") else "act"
+    search = "good" if sc else "act"
     health = "act" if d.get("not_found") else "good" if (t.get("avg_load_ms") or 0) < 2000 else "watch"
     privacy = "act" if unregistered else "good"
     high = sum(1 for i in issues if i.get("severity") == "high")
@@ -264,7 +297,7 @@ def main():
              ("traffic", light(traffic), f"{n(t.get('visits'))} visits, {n(t.get('views'))} pages ({change(t.get('visits'), p.get('visits'))})"),
              ("enquiries", light(enquiries), f"{n(t.get('contact_sends'))} contact sends"),
              ("search (SEO)", light(seo_light), meter(seo_score)),
-             ("found on Google", light(search), "Search Console connected" if d.get("search_console") else "not connected yet"),
+             ("found on Google", light(search), f"Search Console connected (verified {sc['verified']})" if sc else "not connected yet"),
              ("site health", light(health), f"{n(t.get('avg_load_ms'))} ms average load, {len(d.get('not_found') or [])} broken links"),
              ("privacy register", light(privacy), "everything registered" if not unregistered else f"{len(unregistered)} unregistered"),
              ("open issues", "🔴" if high else "🟡" if issues else "🟢", f"{len(issues)} ({high} high)"),
@@ -382,7 +415,7 @@ def main():
 
     # 7. SEO, 8. competition, 9. about
     L += ["## 7. SEO", "", "Checked from the site files on `main` at the time of the run.", "", seo_text, "",
-          "Google search clicks, impressions and positions appear here once Google Search Console is set up for claire-tian.com.", ""]
+          search_text(sc), ""]
     L += ["## 8. Competition", "", pathlib.Path(a.competition).read_text().strip(), ""]
     L += ["## 9. About this data", "",
           "- Counted by the site's own visitor log (stats.js). No cookies. The visitor's ip address is kept with each record "
