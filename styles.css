@@ -173,6 +173,11 @@ button.send:hover { border-bottom-color: transparent; }
   .dump .side { order: -1; }
   body.dump::before, body.dump::after { content: ""; flex: 1 1 0; }   /* equal space above and below the strip */
   .dump .reel { flex: none; padding: 0 18vw 0 18px; }
+  /* photo dump on a phone: each photo takes the shape of the phone's own screen, the space left under the name and menu
+     and above "privacy" and "ig", so one photo fills the screen at a time and a swipe lands on the next (Logan, 2026-12-02) */
+  .dump .reel { gap: 18px; padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding: 0 18px; }
+  .dump .reel figure { scroll-snap-align: center; }
+  .dump .recent .frame { width: calc(100vw - 36px); height: calc(100vh - 160px); height: calc(100svh - 160px); max-height: calc((100vw - 36px) * 19.5 / 9); }
   /* one photograph: under the name and menu, its facts under it */
   .one { position: static; flex: 1; min-height: 0; padding: 12px 18px 18px; }
   .plate { --one-h: min(56vh, 120vw); }
