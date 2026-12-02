@@ -185,6 +185,14 @@ button.send:hover { border-bottom-color: transparent; }
   .sheet.contact { padding: 24px 18px; }
   .legal { position: static; flex: 1; min-height: 0; height: auto; padding: 18px 18vw 40px 18px; column-width: 70vw; }
 }
+/* photo dump on a phone's web browser only (a touch screen with no mouse), never on desktop, however narrow the
+   window (Logan, 2026-12-02): each photo takes the shape of the phone's own screen, the space left under the name and
+   menu and above "privacy" and "ig", so one photo fills the screen at a time and a swipe lands on the next */
+@media (max-width: 720px) and (hover: none) and (pointer: coarse) {
+  .dump .reel { gap: 18px; padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding: 0 18px; }
+  .dump .reel figure { scroll-snap-align: center; }
+  .dump .recent .frame { width: calc(100vw - 36px); height: calc(100vh - 160px); height: calc(100svh - 160px); max-height: calc((100vw - 36px) * 19.5 / 9); }
+}
 @media (max-height: 520px) { .sheet, .sheet.contact { overflow-y: auto; justify-content: flex-start; } }   /* a phone on its side still reaches "send" */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
