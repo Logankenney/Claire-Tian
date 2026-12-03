@@ -20,7 +20,7 @@ const WAYS = [
   const ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
   let b = null; try { b = JSON.parse(sessionStorage.getItem('ct-booking') || 'null'); } catch (e) {}
   if (!b || b.ref !== ref) b = { ref };
-  if (!/^ct-[a-z0-9]{5}$/.test(ref)) { $('ticket').innerHTML = '<span class="n">book</span><p>no booking here. <a class="go" href="book.html">start one</a>.</p><span></span>'; }
+  if (!/^ct-[a-z0-9]{5}$/.test(ref)) { $('ticket').innerHTML = '<span class="n">bookings</span><p>no booking here. <a class="go" href="book.html">start one</a>.</p><span></span>'; }
   const set = (id, v) => { const el = $(id); if (el) el.textContent = v || '—'; };
   set('t-ref', ref); set('t-what', b.service); set('t-price', b.price); set('t-when', b.when); set('t-where', b.place); set('t-you', b.email);
   // what is due now: the fee, or the whole price when that is no more than the fee
