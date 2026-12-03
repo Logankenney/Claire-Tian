@@ -66,13 +66,45 @@ const apart = (list, who) => {
 };
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
 // photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
-const figure = (name, link) => {
+// photos/sizes.json (written by tools/photos.py): each photo's pixel size and the lighter widths made from it.
+// With it, the browser is offered every size and fetches the smallest one that is sharp on the screen in use:
+// the full high-resolution copy on a high-density screen or a photo's own page, a light one on an ordinary screen.
+// Without it (an old cache, a failed fetch) the full copy loads, as before.
+async function photoSizes() {
+  try {
+    const cached = sessionStorage.getItem('photo-sizes');
+    if (cached) return JSON.parse(cached);
+  } catch (e) {}
+  let sizes = {};
+  try {
+    const r = await fetch('photos/sizes.json', { cache: 'no-cache' });
+    if (r.ok) sizes = await r.json();
+  } catch (e) {}
+  if (Object.keys(sizes).length) try { sessionStorage.setItem('photo-sizes', JSON.stringify(sizes)); } catch (e) {}
+  return sizes;
+}
+// how wide a frame is drawn, in CSS pixels (from --frame-h and --one-h in styles.css, a frame being 2 by 3)
+const GRID_SIZES = '(max-width: 720px) 39vh, (max-width: 1000px) calc(46.7vw - 117px), calc(30.7vw - 77px)';
+const ONE_SIZES = '(max-width: 720px) 38vh, 56vh';
+const setPhoto = (img, name, info, sizes) => {
+  const file = encodeURIComponent(name);
+  if (info && info.w) {
+    img.width = info.w; img.height = info.h;
+    if (info.widths && info.widths.length) {
+      img.sizes = sizes;
+      img.srcset = info.widths.map(w => 'photos/w' + w + '/' + file + ' ' + w + 'w').concat('photos/' + file + ' ' + info.w + 'w').join(', ');
+    }
+  }
+  img.src = 'photos/' + file;
+};
+const figure = (name, link, info) => {
   const f = document.createElement('figure'); f.dataset.name = name;
   // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
   // on home it is not: the photos there are only looked at
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
   if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
-  const img = new Image(); img.src = 'photos/' + encodeURIComponent(name); img.alt = describe(name); img.loading = 'lazy';
+  const img = new Image(); img.alt = describe(name); img.loading = 'lazy'; img.decoding = 'async';
+  setPhoto(img, name, info, GRID_SIZES);
   frame.append(img);
   f.append(frame);
   return f;
@@ -80,10 +112,10 @@ const figure = (name, link) => {
 
 // home: three frames, still, drawn from the photos folder in a new random order on every page load.
 if (reel) (async () => {
-  const names = await photoList();
+  const [names, info] = await Promise.all([photoList(), photoSizes()]);
   if (names.length) {
     reel.querySelectorAll('figure').forEach(f => f.remove());
-    names.forEach(name => reel.append(figure(name)));
+    names.forEach(name => reel.append(figure(name, false, info[name])));
   }
   let figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
@@ -106,12 +138,12 @@ if (reel) (async () => {
 // photo dump: the newest few, by file name
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
-  const who = await peopleIn();
+  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
   // the newest few, then neighbours with the same people moved apart (within those few, so none is swapped out)
-  const names = apart((await photoList()).slice().reverse().slice(0, RECENT), who);
+  const names = apart(list.slice().reverse().slice(0, RECENT), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
-  names.forEach(name => recent.append(figure(name, true)));
+  names.forEach(name => recent.append(figure(name, true, info[name])));
 })();
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
@@ -123,7 +155,8 @@ if (single) (async () => {
   const miss = () => { single.querySelector('.single').hidden = true; single.querySelector('.gone').hidden = false; };
   if (!/^[\w.-]+$/.test(name) || !isPhoto(name)) return miss();
   const img = single.querySelector('img');
-  img.onerror = miss; img.alt = describe(name); img.src = 'photos/' + encodeURIComponent(name);
+  img.onerror = miss; img.alt = describe(name);
+  setPhoto(img, name, (await photoSizes())[name], ONE_SIZES);
   document.title = describe(name) + ' · claire tian';
   // "close" goes back to where the photo was opened from, or home when the page was opened directly
   single.querySelector('.close').addEventListener('click', e => {
