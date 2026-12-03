@@ -353,6 +353,12 @@ def main():
               ("average load time", f"{t['avg_load_ms']} ms" if t.get("avg_load_ms") is not None else "–", "", ""),
           ]), "",
           f"_Bots and crawlers left out: {n(d.get('bots_filtered'))}. Visitors are counted per day, so one person on two days counts twice._", ""]
+    ck = d.get("cookie") or {}
+    if ck:
+        L += [f"**Visitor cookie:** {n(ck.get('allowed'))} allowed and {n(ck.get('declined'))} said no this week. "
+              f"Of the {n(ck.get('browsers'))} browsers with the cookie, {n(ck.get('returning'))} came back from an earlier day "
+              f"and {n(ck.get('new'))} were first seen this week. Visitors who said no, or whose browser sends global privacy control, have no cookie, "
+              "so these counts cover only part of the traffic.", ""]
     top = max(views7 or [0])
     L += ["**4.1 By day**", "", table(["day", "views", ""], [(f"{dd:%a %m-%d}", v, bar(v, top)) for dd, v in zip(week, views7)]), ""]
     pages = d.get("pages") or []
@@ -418,7 +424,7 @@ def main():
           search_text(sc), ""]
     L += ["## 8. Competition", "", pathlib.Path(a.competition).read_text().strip(), ""]
     L += ["## 9. About this data", "",
-          "- Counted by the site's own visitor log (stats.js). No cookies. The visitor's ip address is kept with each record "
+          "- Counted by the site's own visitor log (stats.js). One cookie (ct-visitor, a random number), set only when the visitor allows it, counts returning visitors. The visitor's ip address is kept with each record "
           "and deleted after 400 days, like the rest of the log; country and network come from the ip address (ipinfo.io). "
           "This report shows ip addresses without their last part.",
           "- A daily code still counts unique visitors per day; \"returning\" means the ip address was seen before this week "

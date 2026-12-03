@@ -17,7 +17,7 @@ create table if not exists public.hits (
   lang text, tz text,
   visitor text,                                -- one-way daily code; cannot be rebuilt once the day's salt is deleted
   session text,                                -- random per page load, ties a view to its leave
-  is_new boolean,                              -- unused (nothing is stored on the visitor's device)
+  is_new boolean,                              -- the visitor cookie was made on this page load (cookie.sql)
   load_ms int,
   seconds int,
   scroll_pct int,

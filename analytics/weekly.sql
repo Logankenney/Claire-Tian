@@ -63,7 +63,17 @@ select jsonb_build_object(
   'timezone', coalesce((select jsonb_object_agg(tz, n) from (select coalesce(nullif(tz,''),'unknown') tz, count(distinct visitor) n from v group by 1 order by 2 desc limit 12) s), '{}'),
   'screens', coalesce((select jsonb_object_agg(sz, n) from (select screen_w || 'x' || screen_h sz, count(distinct visitor) n from v where screen_w is not null group by 1 order by 2 desc limit 8) s), '{}'),
   'hours', coalesce((select jsonb_object_agg(hr, n) from (select extract(hour from at at time zone 'America/New_York')::int hr, count(*) n from v group by 1) s), '{}'),
-  'not_found', coalesce((select jsonb_agg(r) from (select jsonb_build_object('path', path, 'views', count(*)) r from v where page = '404' group by path order by count(*) desc limit 10) s), '[]')
+  'not_found', coalesce((select jsonb_agg(r) from (select jsonb_build_object('path', path, 'views', count(*)) r from v where page = '404' group by path order by count(*) desc limit 10) s), '[]'),
+  -- the visitor cookie (analytics/cookie.sql): only browsers that pressed "allow" have one
+  'cookie', jsonb_build_object(
+    'allowed', (select count(*) from h where event = 'cookie_allow'),
+    'declined', (select count(*) from h where event = 'cookie_decline'),
+    'browsers', (select count(distinct visitor_cookie) from h where visitor_cookie is not null),
+    'returning', (select count(distinct x.visitor_cookie) from h x where x.visitor_cookie is not null and exists (
+        select 1 from hits y where y.visitor_cookie = x.visitor_cookie
+          and (y.at at time zone 'America/New_York')::date < (x.at at time zone 'America/New_York')::date)),
+    'new', (select count(distinct x.visitor_cookie) from h x, bounds b where x.visitor_cookie is not null
+          and (select min(y.at) from hits y where y.visitor_cookie = x.visitor_cookie) >= b.w0))
 )
 from bounds;
 $$;

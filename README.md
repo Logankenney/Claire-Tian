@@ -18,7 +18,7 @@ A plain static site served by GitHub Pages at https://www.claire-tian.com. There
 | `tools/photos.py` | Makes the WebP copies of new photos and rewrites `photos.json` and `photos/sizes.json` |
 | `booking.js` | The contact address (`CONTACT_EMAIL`, one line) and the idea box |
 | `CNAME` | The domain GitHub Pages serves |
-| `stats.js` | The visitor log: sends each page view, time on page, sideways scroll and clicks (photos, ig, send) to the Supabase function `hit`. No cookies; the server keeps each visitor's ip address (deleted after 400 days). Browser storage is listed in `docs/cookies-register.json` |
+| `stats.js` | The visitor log: sends each page view, time on page, sideways scroll and clicks (photos, ig, send) to the Supabase function `hit`. One cookie (`ct-visitor`, a random number) only after the visitor presses "allow" on the cookie note, to count returning visitors; the choice is kept in `ct-consent` and can be changed from the privacy and legal pages. Browser storage is listed in `docs/cookies-register.json` |
 | `privacy.html` | One line on the visitor log and a "privacy" link to `legal.html`; linked as "privacy" under the footer (bottom left on phones) |
 | `legal.html` | The full legal and privacy page (privacy notice and terms of use). Reached only from the link on `privacy.html`: not in the menu or footer, `noindex` |
 | `analytics/` | The Supabase side: `schema.sql` (table and `record_hit`), `weekly.sql` (`weekly_report_data`), `hit/index.ts` (the edge function), `ip.sql` (ip addresses, country and network, `weekly_access_data`, the ML visitor code) |

@@ -1,7 +1,7 @@
 -- Visitor ip addresses (Logan 2026-11-28 07:04Z: "follow the ip", chose "IP address, no cookie").
 -- Adds the visitor's ip address and, when the "hit" function has an IPINFO_TOKEN secret, the country and network it
 -- belongs to (ipinfo.io Lite, looked up once per address and cached). Records, ip addresses included, are still
--- deleted after 400 days by purge_old_hits(). No cookie is set. Run once after schema.sql and weekly.sql.
+-- deleted after 400 days by purge_old_hits(). Run once after schema.sql, weekly.sql and cookie.sql.
 alter table public.hits add column if not exists ip text;
 alter table public.hits add column if not exists country text;          -- 2-letter code, from the ip address
 alter table public.hits add column if not exists network text;          -- the ip address's network (as name), e.g. "Comcast Cable"
@@ -26,6 +26,7 @@ declare
   d date := (now() at time zone 'America/New_York')::date;
   s text;
   v_ip text := nullif(left(coalesce(p_ip, ''), 45), '');
+  vc text := case when p->>'vid' ~ '^[0-9a-f]{20}$' then p->>'vid' end;   -- the visitor cookie (cookie.sql)
 begin
   delete from daily_salt where day < d;
   insert into daily_salt(day, salt) values (d, encode(gen_random_bytes(32), 'hex')) on conflict (day) do nothing;
@@ -36,7 +37,7 @@ begin
   end if;
   insert into hits(kind, event, label, page, path, referrer_host, utm_source, utm_medium, utm_campaign,
                    device, browser, os, screen_w, screen_h, lang, tz, visitor, session,
-                   load_ms, seconds, scroll_pct, is_bot, ip, country, network)
+                   load_ms, seconds, scroll_pct, is_bot, ip, country, network, visitor_cookie, is_new)
   values (
     coalesce(left(p->>'kind', 10), 'view'), left(p->>'event', 40), left(p->>'label', 120),
     coalesce(left(p->>'page', 60), 'unknown'), left(p->>'path', 200), left(p->>'ref', 120),
@@ -52,7 +53,8 @@ begin
     case when p->>'scroll' ~ '^\d{1,3}$' then (p->>'scroll')::int end,
     p_bot, v_ip,
     coalesce(left(p_country, 2), (select g.country from ip_geo g where g.ip = v_ip)),
-    coalesce(left(p_network, 120), (select g.network from ip_geo g where g.ip = v_ip))
+    coalesce(left(p_network, 120), (select g.network from ip_geo g where g.ip = v_ip)),
+    vc, case when vc is null then null when p->>'vnew' = '1' then true when p->>'vnew' = '0' then false end
   );
 end $$;
 revoke all on function public.record_hit(jsonb, text, text, boolean, text, text, text, text, text) from public, anon, authenticated;
