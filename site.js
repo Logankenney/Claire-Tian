@@ -17,9 +17,13 @@ const HOME = 3;         // how many the home page shows
 const RECENT = 10;       // how many the photo dump page shows
 
 const isPhoto = name => /\.(jpe?g|png|webp)$/i.test(name);
+// rule: one picture never shows twice on a page. photos/same.json (written by tools/photos.py) names every file that
+// is the same picture as another under a different name, for example a still from a reel that repeats a photo.
+// such a copy is left out whenever its original is in the list, so the home wheel and photo dump only ever draw
+// different pictures. a name listed twice is also kept once.
 async function photoList() {
   try {
-    const cached = sessionStorage.getItem('photo-list');
+    const cached = sessionStorage.getItem('photo-list-v2');
     if (cached) return JSON.parse(cached);
   } catch (e) {}
   let names = [];
@@ -31,13 +35,39 @@ async function photoList() {
     const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/photos');
     if (r.ok) names = (await r.json()).filter(f => f.type === 'file' && isPhoto(f.name)).map(f => f.name).sort();
   } catch (e) {}
-  if (names.length) try { sessionStorage.setItem('photo-list', JSON.stringify(names)); } catch (e) {}
+  let same = {};
+  try { const r = await fetch('photos/same.json', { cache: 'no-cache' }); if (r.ok) same = await r.json(); } catch (e) {}
+  const here = new Set(names);
+  const original = name => { const seen = new Set(); while (same[name] && here.has(same[name]) && !seen.has(name)) { seen.add(name); name = same[name]; } return name; };
+  names = [...here].filter(name => original(name) === name);
+  if (names.length) try { sessionStorage.setItem('photo-list-v2', JSON.stringify(names)); } catch (e) {}
   return names;
 }
+// rule: two photos of the same people never sit side by side (Logan, 2026-12-01). they may share a page.
+// photos/apart.json (written by tools/photos.py) lists groups of file names that must not be neighbours. it says
+// nothing about who is in them: that list is kept off the site. a photo in no group has nobody to keep apart from.
+async function peopleIn() {
+  let groups = [];
+  try { const r = await fetch('photos/apart.json', { cache: 'no-cache' }); if (r.ok) groups = await r.json(); } catch (e) {}
+  const of = {};
+  if (Array.isArray(groups)) groups.forEach((g, i) => Array.isArray(g) && g.forEach(name => { of[name] = 'g' + i; }));
+  return name => of[name] || '';
+}
+// keeps the order given, except where two neighbours show the same people: then the next photo that does not is
+// brought forward between them. when every photo left shows the same people, they stay neighbours.
+const apart = (list, who) => {
+  const left = list.slice(), out = [];
+  while (left.length) {
+    const last = out.length ? who(out[out.length - 1]) : '';
+    let k = left.findIndex(x => !last || who(x) !== last);
+    out.push(left.splice(k < 0 ? 0 : k, 1)[0]);
+  }
+  return out;
+};
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
 // photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
 const figure = (name, link) => {
-  const f = document.createElement('figure');
+  const f = document.createElement('figure'); f.dataset.name = name;
   // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
   // on home it is not: the photos there are only looked at
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
@@ -55,8 +85,10 @@ if (reel) (async () => {
     reel.querySelectorAll('figure').forEach(f => f.remove());
     names.forEach(name => reel.append(figure(name)));
   }
-  const figs = [...reel.querySelectorAll('figure')];
+  let figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
+  const who = await peopleIn();
+  figs = apart(figs, f => who(f.dataset.name || ''));
   const per = Math.min(HOME, figs.length);
   const turn = 0;
   const show = () => {
@@ -74,7 +106,9 @@ if (reel) (async () => {
 // photo dump: the newest few, by file name
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
-  const names = (await photoList()).slice().reverse().slice(0, RECENT);
+  const who = await peopleIn();
+  // the newest few, then neighbours with the same people moved apart (within those few, so none is swapped out)
+  const names = apart((await photoList()).slice().reverse().slice(0, RECENT), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
   names.forEach(name => recent.append(figure(name, true)));

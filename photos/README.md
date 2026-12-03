@@ -28,6 +28,23 @@ entry named for that exact file (for example `2026-10-20-tokyo-on-film-08.webp`)
 Anything left empty shows as a dash. `tools/photos.py` adds an entry for each new set, with the date from the file
 name, and never changes what is already written.
 
+## the same picture never shows twice
+
+`tools/photos.py` compares every photo with every other and writes `photos/same.json`: each file that is the same
+picture as another one under a different name (a tighter or shifted crop counts), with the one that shows. A copy
+is left out of home and photo dump whenever its original is there, so a page never shows one picture twice. The
+original is the one that is not a reel still. The copy's file stays, so its own page still opens.
+
+## the same people never sit side by side
+
+two photos of the same people may be on one page, but never next to each other (Logan, 2026-12-01). on home and
+photo dump the next photo without those people is moved in between.
+
+who is in a photo is private and is not kept here or on the site. the list (`photos/people.json`: file name or set,
+then a short label) is written by hand, stays out of the repo (`.gitignore`) and is kept with the project's private
+files. with that file in place, `tools/photos.py` writes `photos/apart.json`, the only thing the pages read: groups of
+file names that must not be neighbours, with no word on who is in them. a photo with no people needs no entry.
+
 ## people
 
 people appear only in candid or unposed photographs. no posed portraits: nobody looking into the lens, arranged for the picture. if a photo is unclear, leave it out and ask.
