@@ -365,6 +365,7 @@ form[hidden] { display: none; }
   .card.step input { padding: 3px 0; }
   .card.step .row-go { margin-top: 8px; }
   .card.step .status { min-height: 0; }
+}
 @media (max-width: 720px) {
   .booking:has(#services) { justify-content: center; padding: 0 18px; }   /* one frame at a time now, so it sits in the middle */
 }
