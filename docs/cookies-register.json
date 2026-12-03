@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code.",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "cookies": [],
   "storage": [
     {
@@ -17,6 +17,15 @@
       "type": "sessionStorage",
       "set_by": "site.js",
       "purpose": "remembers the list of photos while a tab is open so pages load faster",
+      "kept": "until the tab is closed",
+      "category": "strictly necessary (site function)",
+      "personal_data": "no"
+    },
+    {
+      "name": "photo-sizes",
+      "type": "sessionStorage",
+      "set_by": "site.js",
+      "purpose": "remembers each photo's pixel size and lighter widths (from photos/sizes.json) while a tab is open, so the browser picks the smallest sharp copy without fetching the list again",
       "kept": "until the tab is closed",
       "category": "strictly necessary (site function)",
       "personal_data": "no"
