@@ -1,5 +1,22 @@
 # the cookie note, remodelled (2026-12-04)
 
+## Logan's revision (2026-12-04 10:40Z)
+
+"Allow cookies is the only text to be presented, instead of more show "terms" show options only for "allow this time"
+or "always allow"". So the note is now the heading "allow cookies" and two equal halves, "allow this time" (a session
+cookie, gone when the browser closes; the choice is kept for the tab in sessionStorage) and "always allow" (390 days,
+as before). No description, no link, no "no cookie" button. Choosing neither sets no cookie, and the note asks again on
+the next page. "cookie" at the foot of every page reopens it, and while a cookie is set it adds "remove the cookie", so
+the legal page's "change your mind at any time" stays true. The choice made is read out from a hidden status line; there
+is no visible receipt. `cookie_allow` events now carry a label, "this time" or "always"; `cookie_decline` is only sent
+by "remove the cookie".
+
+What this gives up, against the sources below: the EU taskforce and the GOV.UK pattern both expect a refuse choice on
+the first layer, and Google's EU prompt has one. Points 1, 5 and 6 below are superseded by this revision; the rest
+(equal halves, targets, first in the page, footer "cookie", data-nosnippet) still hold.
+
+## the first pass (09:40Z)
+
 Logan, 2026-12-04: "i want to remodel the cookie acceptance - scrape the most relevant and highly accessed site for guidance".
 The visitor cookie itself (PR 62, 63) is unchanged: same `ct-visitor` cookie, same `ct-consent` values (`yes` / `no`),
 same `cookie_allow` / `cookie_decline` events, so the weekly report's cookie counts read the same.

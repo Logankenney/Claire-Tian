@@ -2,9 +2,10 @@
 // docs/cookies-register.json. see legal.html.
 // visit any page with ?notrack to stop counting this browser (for logan and claire), ?track to start again.
 // the visitor cookie (Logan 2026-12-03, "Add the visitor cookie"): a random number in "ct-visitor", set only after the
-// visitor presses "allow the cookie" on the cookie note, so returning visitors can be counted. "no cookie" sets none. the
-// choice is kept in localStorage "ct-consent" and can be changed from any element with data-cookie-choice ("cookie" at the
-// foot of every page, and the privacy and legal pages).
+// visitor presses "allow this time" (a session cookie, gone when the browser closes) or "always allow" (kept 390 days) on
+// the cookie note. choosing neither sets none. the choice is kept as "ct-consent" (sessionStorage for this time,
+// localStorage for always or removed) and can be changed from any element with data-cookie-choice ("cookie" at the foot
+// of every page, and the privacy and legal pages), which also offers "remove the cookie" while one is set.
 // browsers that send global privacy control, or that opened ?notrack, are not counted and never see the note.
 // when the visitor has joined and is signed in (auth.js), each counted page view is also added to their account
 // (link_visit, crm/schema.sql), so the crm shows what members look at. signed-out visitors are not linked to anyone.
@@ -19,62 +20,70 @@
   } catch (e) {}
   if (navigator.globalPrivacyControl) off = true;   // browsers that send a "do not sell or share" signal are not counted
 
-  // the visitor cookie: a random number, nothing about the visitor, kept 390 days from when it was first allowed
+  // the visitor cookie: a random number, nothing about the visitor, kept until the browser closes or 390 days
   const CHOICE = 'ct-consent';
   const readCookie = () => (document.cookie.match(/(?:^|;\s*)ct-visitor=([0-9a-f]{20})/) || [])[1] || '';
-  const setCookie = id => { document.cookie = 'ct-visitor=' + id + '; Max-Age=33696000; Path=/; SameSite=Lax; Secure'; };
+  // "always allow" keeps it 390 days; "allow this time" makes it a session cookie, gone when the browser closes
+  const setCookie = (id, keep) => { document.cookie = 'ct-visitor=' + id + (keep ? '; Max-Age=33696000' : '') + '; Path=/; SameSite=Lax; Secure'; };
   const dropCookie = () => { document.cookie = 'ct-visitor=; Max-Age=0; Path=/; SameSite=Lax; Secure'; };
-  const choice = () => { try { return localStorage.getItem(CHOICE) || ''; } catch (e) { return 'no'; } };
+  // "yes" (always allow) and "no" (cookie removed) live in localStorage; "once" (allow this time) in sessionStorage,
+  // so the note asks again on the next visit
+  // (a session cookie already set in another tab counts as "once" too, so a new tab doesn't ask again)
+  const choice = () => { try { return localStorage.getItem(CHOICE) || sessionStorage.getItem(CHOICE) || (readCookie() ? 'once' : ''); } catch (e) { return 'no'; } };
+  const keepChoice = pick => { try {
+    if (pick === 'once') { sessionStorage.setItem(CHOICE, 'once'); localStorage.removeItem(CHOICE); }
+    else { localStorage.setItem(CHOICE, pick); sessionStorage.removeItem(CHOICE); }
+  } catch (e) {} };
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
   let vid = '', vnew = '';
-  const useCookie = () => {
+  const useCookie = keep => {
     vid = readCookie();
-    if (vid) { vnew = '0'; return; }
-    vid = newId(); vnew = '1'; setCookie(vid);
+    if (vid) { vnew = '0'; if (keep) setCookie(vid, true); return; }    // this time -> always: same number, now kept
+    vid = newId(); vnew = '1'; setCookie(vid, keep);
     if (readCookie() !== vid) { vid = ''; vnew = ''; }      // the browser refused it
   };
 
-  // the note that asks (remodelled 2026-12-04 from how google/youtube, instagram, squarespace and gov.uk ask; see
-  // docs/cookie-note.md). a slip like a film lab's order stub: what the cookie is, a perforation, then two equal
-  // choices that say exactly what they do. it is the first thing in the page, so the keyboard reaches it first, and
-  // after a choice it says what was chosen (read out by screen readers) and where to change it, then goes.
-  // styled in styles.css (.cookie-note). the choice keys, values and events are unchanged.
-  let note = null, noteTimer = 0;
+  // the note that asks. Logan 2026-12-04: "Allow cookies is the only text to be presented, instead of more show
+  // "terms" show options only for "allow this time" or "always allow"". so the note is the two words and two equal
+  // choices under a perforation, nothing else. a visitor who chooses neither gets no cookie and is asked on the next
+  // page. "cookie" at the foot of every page (and the privacy and legal pages) opens it again; when a cookie is set
+  // it also offers "remove the cookie", so the legal page's promise that it can be refused at any time stays true.
+  // it is the first thing in the page, so the keyboard reaches it first; the choice made is read out by screen readers
+  // from a hidden status line. styled in styles.css (.cookie-note).
+  let note = null, said = null;
+  const say = text => {
+    if (!said) { said = document.createElement('p'); said.className = 'sr-only'; said.setAttribute('role', 'status'); document.body.prepend(said); }
+    said.textContent = ''; setTimeout(() => { said.textContent = text; }, 50);
+  };
   const closeNote = () => {
     if (!note) return;
     const had = note.contains(document.activeElement);
-    clearTimeout(noteTimer); note.remove(); note = null;
+    note.remove(); note = null;
     if (had) { const f = document.querySelector('.foot [data-cookie-choice]'); if (f) f.focus(); }
   };
-  const ask = (onPick) => {
-    if (note) { clearTimeout(noteTimer); note.remove(); }
+  const ask = (onPick, again) => {
+    if (note) note.remove();
+    if (!said) say('');
     note = document.createElement('section');
     note.className = 'cookie-note';
     note.setAttribute('aria-labelledby', 'cookie-note-h');
     note.setAttribute('data-nosnippet', '');
-    note.innerHTML = '<h2 id="cookie-note-h">one cookie</h2>' + (off
-      ? '<p>counting is off in this browser, so no cookie is set.</p>' +
+    note.innerHTML = off
+      ? '<h2 id="cookie-note-h">cookies are off</h2><p>counting is off in this browser, so no cookie is set.</p>' +
         '<p class="pick one"><button type="button" data-pick="ok">ok</button></p>'
-      : '<p>it lets claire see when your browser comes back. a random number, nothing about you, kept 13 months.' +
-        ' <a href="legal.html#choices">more</a></p>' +
-        '<p class="pick"><button type="button" data-pick="yes">allow the cookie</button><button type="button" data-pick="no">no cookie</button></p>');
+      : '<h2 id="cookie-note-h">allow cookies</h2>' +
+        '<p class="pick"><button type="button" data-pick="once">allow this time</button><button type="button" data-pick="yes">always allow</button></p>' +
+        (again && readCookie() ? '<p class="pick one"><button type="button" data-pick="no">remove the cookie</button></p>' : '');
     note.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('button[data-pick]');
       if (!b) return;
       const pick = b.dataset.pick;
-      if (pick === 'ok') { closeNote(); return; }
-      try { localStorage.setItem(CHOICE, pick); } catch (er) {}
+      closeNote();
+      if (pick === 'ok') return;
+      keepChoice(pick);
       onPick(pick);
-      // the stub is torn off: say what was chosen, where to change it, and leave on its own
-      const kept = note.contains(document.activeElement);
-      note.classList.add('done');
-      note.innerHTML = '<p class="said" role="status" tabindex="-1">noted: ' + (pick === 'yes' ? 'cookie allowed' : 'no cookie') + '.' +
-        ' change it any time under “cookie”, at the foot of every page.</p>' +
-        '<p class="pick one"><button type="button" data-pick="ok">ok</button></p>';
-      if (kept) note.querySelector('.said').focus();
-      noteTimer = setTimeout(closeNote, 9000);
+      say(pick === 'once' ? 'cookies allowed this time.' : pick === 'yes' ? 'cookies always allowed.' : 'cookie removed.');
     });
-    note.addEventListener('keydown', e => { if (e.key === 'Escape' && note.classList.contains('done')) closeNote(); });
     document.body.prepend(note);
   };
   let picked = () => {};
@@ -82,16 +91,16 @@
     const t = e.target.closest && e.target.closest('[data-cookie-choice]');
     if (!t) return;
     e.preventDefault();
-    ask(p => picked(p));
+    ask(p => picked(p), true);
     const first = note && note.querySelector('.pick button');
     if (first) first.focus();
   });
 
   if (off) return;
   if (!/claire-tian\.com$/.test(location.hostname)) return;
-  if (choice() === 'yes') {                       // allowed before: use the cookie; if it is gone (expired or cleared), ask again
+  if (choice() === 'yes' || choice() === 'once') {   // allowed before: use the cookie; if it is gone (expired, closed or cleared), ask again
     vid = readCookie(); vnew = vid ? '0' : '';
-    if (!vid) try { localStorage.removeItem(CHOICE); } catch (e) {}
+    if (!vid) try { localStorage.removeItem(CHOICE); sessionStorage.removeItem(CHOICE); } catch (e) {}
   } else if (choice() === 'no') dropCookie();
 
   const file = location.pathname.split('/').pop() || 'index.html';
@@ -118,7 +127,7 @@
   };
   if (document.readyState === 'complete') setTimeout(view, 0); else addEventListener('load', () => setTimeout(view, 0));
   picked = pick => {
-    if (pick === 'yes') { useCookie(); if (vid) send({ kind: 'event', event: 'cookie_allow' }); }
+    if (pick === 'yes' || pick === 'once') { useCookie(pick === 'yes'); if (vid) send({ kind: 'event', event: 'cookie_allow', label: pick === 'yes' ? 'always' : 'this time' }); }
     else { dropCookie(); vid = ''; vnew = ''; send({ kind: 'event', event: 'cookie_decline' }); }
   };
   if (!choice()) { if (document.body) ask(picked); else addEventListener('DOMContentLoaded', () => ask(picked)); }
