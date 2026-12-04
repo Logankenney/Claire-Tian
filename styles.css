@@ -370,22 +370,34 @@ form[hidden] { display: none; }
   .booking:has(#services) { justify-content: center; padding: 0 18px; }   /* one frame at a time now, so it sits in the middle */
 }
 
-/* the cookie note: a small slip pinned above "ig", framed like a print (the same offset outline as the booking cards).
-   two plain words to pick from, the same weight, nothing pushed. shown only until a choice is made. */
-.cookie-note { position: fixed; right: 24px; bottom: 44px; z-index: 6; width: min(31ch, calc(100vw - 48px));
-  background: var(--paper); color: var(--ink); padding: 12px 14px 10px;
-  outline: 1px solid var(--ink); outline-offset: 5px; font-size: 10px; line-height: 1.7; }
+/* the cookie note (remodelled 2026-12-04, docs/cookie-note.md): a film lab's order stub, pinned above "ig" and framed
+   like a print (the same offset outline as the booking cards). what the cookie is, a perforation, then two equal halves
+   to tear off: same size, same line, same weight, same hover, so neither is pushed. its small grey is darker than the
+   site's --muted so it reads at 4.5:1 on paper; every choice is at least 32px tall to hit with a thumb. */
+.cookie-note { --note-muted: #6b6558; position: fixed; right: 24px; bottom: 44px; z-index: 6; width: min(34ch, calc(100vw - 48px));
+  background: var(--paper); color: var(--ink); padding: 12px 14px 0;
+  outline: 1px solid var(--ink); outline-offset: 5px; font-size: 11px; line-height: 1.7; }
+.cookie-note h2 { font: 400 11px/1.7 var(--mono); letter-spacing: .3em; margin: 0 0 4px; }
 .cookie-note p { margin: 0; }
-.cookie-note a { color: var(--muted); }
-.cookie-note a:hover { color: var(--ink); }
-.cookie-note .pick { display: flex; gap: 2.4em; margin-top: 8px; }
+.cookie-note a { color: var(--note-muted); border-bottom: 1px solid var(--line); }
+.cookie-note a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--ink); }
+.cookie-note .pick { display: grid; grid-template-columns: 1fr 1fr; margin: 12px -14px 0; border-top: 1px dashed var(--ink); }
+.cookie-note .pick.one { grid-template-columns: 1fr; }
 .cookie-note button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink);
-  background: none; border: 0; padding: 0; cursor: pointer; }
-.cookie-note button:hover { text-decoration: line-through; }
-.cookie-note button:focus-visible, .cookie-note a:focus-visible, [data-cookie-choice]:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  background: none; border: 0; border-radius: 0; padding: 8px 6px; min-height: 32px; cursor: pointer; }
+.cookie-note .pick button + button { border-left: 1px solid var(--ink); }
+.cookie-note button:hover { background: var(--ink); color: var(--paper); }
+.cookie-note button:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; }
+.cookie-note button:hover:focus-visible { outline-color: var(--paper); }
+.cookie-note a:focus-visible, [data-cookie-choice]:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.cookie-note .said { color: var(--ink); }
+.cookie-note .said:focus { outline: 0; }
 button[data-cookie-choice] { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;
   background: none; border: 0; border-bottom: 1px solid var(--muted); padding: 0; cursor: pointer; }
 button[data-cookie-choice]:hover { text-decoration: line-through; }
+.foot button.pv[data-cookie-choice] { border: 0; color: var(--muted); font-size: inherit; }
+.foot button.pv[data-cookie-choice]:hover { color: var(--ink); text-decoration: line-through; }
 @media (max-width: 720px) {
   .cookie-note { right: 18px; left: 18px; bottom: 46px; width: auto; }
+  .foot button.pv[data-cookie-choice] { font-size: 9px; }
 }

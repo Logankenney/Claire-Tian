@@ -1,12 +1,12 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code. Logan 2026-12-03 08:22Z: \"Add the visitor cookie\".",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "cookies": [
     {
       "name": "ct-visitor",
       "type": "cookie",
       "set_by": "stats.js",
-      "purpose": "counts returning visitors: a random number sent with each visit record. set only after the visitor presses \"allow\" on the cookie note; removed if they choose \"no cookie\" later. not set for browsers that send global privacy control or opened ?notrack",
+      "purpose": "counts returning visitors: a random number sent with each visit record. set only after the visitor presses \"allow the cookie\" on the cookie note; removed if they choose \"no cookie\" later. not set for browsers that send global privacy control or opened ?notrack",
       "kept": "13 months (390 days) from when it is allowed; first-party, Secure, SameSite=Lax",
       "category": "analytics (needs consent)",
       "personal_data": "a pseudonymous id, linked only to that browser's visit records (deleted after 400 days)"
@@ -26,7 +26,7 @@
       "name": "ct-consent",
       "type": "localStorage",
       "set_by": "stats.js",
-      "purpose": "remembers the visitor's cookie choice (yes or no) so the note is not shown again; change it from \"change your cookie choice\" on the privacy and legal pages",
+      "purpose": "remembers the visitor's cookie choice (yes or no) so the note is not shown again; change it from \"cookie\" at the foot of every page, or \"change your cookie choice\" on the privacy and legal pages",
       "kept": "until changed or the browser's site data is cleared (asked again if the visitor cookie has expired)",
       "category": "strictly necessary (a privacy choice)",
       "personal_data": "no"
