@@ -97,12 +97,6 @@
       "cookies": "none"
     },
     {
-      "name": "ipinfo.io",
-      "what": "country and network of an ip address, once per address (only when the IPINFO_TOKEN secret is set)",
-      "receives": "ip address",
-      "cookies": "none"
-    },
-    {
       "name": "Google Maps (Places)",
       "what": "address search on the book page (only once a maps key is set)",
       "receives": "what is typed in \"where\", ip address, browser details",
