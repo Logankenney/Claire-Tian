@@ -355,7 +355,7 @@ def main():
           f"_Bots and crawlers left out: {n(d.get('bots_filtered'))}. Visitors are counted per day, so one person on two days counts twice._", ""]
     ck = d.get("cookie") or {}
     if ck:
-        L += [f"**Visitor cookie:** {n(ck.get('allowed'))} allowed and {n(ck.get('declined'))} said no this week. "
+        L += [f"**Visitor cookie:** {n(ck.get('allowed'))} allowed and {n(ck.get('declined'))} said no this week; the note was opened from the page {n(ck.get('opened'))} times. "
               f"Of the {n(ck.get('browsers'))} browsers with the cookie, {n(ck.get('returning'))} came back from an earlier day "
               f"and {n(ck.get('new'))} were first seen this week. Visitors who said no, or whose browser sends global privacy control, have no cookie, "
               "so these counts cover only part of the traffic.", ""]

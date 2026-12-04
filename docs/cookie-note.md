@@ -57,3 +57,9 @@ read from the companies' own published descriptions, not screenshots.
 - "More options" / "Manage" second layers: there is one cookie, so a settings panel would be empty ceremony.
 - a full-width bar or a page-blocking wall: they cover the photographs, which are the whole site.
 - re-asking every year (GOV.UK's default): a "no" is kept until the visitor changes it; a "yes" is asked again when the cookie expires after 13 months, as before.
+
+## Counting who opens the note (Logan, 4 Dec 10:41Z)
+
+Logan asked to "track all ip's that click to open". Pressing "cookie" in the footer (or the button on the privacy page) now sends a `cookie_open` event, labelled with where it was pressed. It is a visit record like every other click, so it carries whatever the `hit` function stores for a visit. The Friday report counts these as "opened". The legal page lists opening the cookie note among the recorded clicks.
+
+The live `hits` table has no `ip` column yet (checked 4 Dec): `analytics/ip.sql` has not been run and the `hit` function that stores the address is not deployed. Until both are done, no visit, this one included, keeps an ip address, though the legal page already says it does.

@@ -68,6 +68,7 @@ select jsonb_build_object(
   'cookie', jsonb_build_object(
     'allowed', (select count(*) from h where event = 'cookie_allow'),
     'declined', (select count(*) from h where event = 'cookie_decline'),
+    'opened', (select count(*) from h where event = 'cookie_open'),
     'browsers', (select count(distinct visitor_cookie) from h where visitor_cookie is not null),
     'returning', (select count(distinct x.visitor_cookie) from h x where x.visitor_cookie is not null and exists (
         select 1 from hits y where y.visitor_cookie = x.visitor_cookie

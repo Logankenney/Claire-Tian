@@ -86,12 +86,13 @@
     });
     document.body.prepend(note);
   };
-  let picked = () => {};
+  let picked = () => {}, opened = () => {};
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-cookie-choice]');
     if (!t) return;
     e.preventDefault();
     ask(p => picked(p), true);
+    opened(t.closest('.foot') ? 'footer' : 'privacy page');
     const first = note && note.querySelector('.pick button');
     if (first) first.focus();
   });
@@ -126,6 +127,7 @@
     send({ kind: 'view', load: nav ? Math.round(nav.loadEventEnd || nav.domContentLoadedEventEnd) : '' });
   };
   if (document.readyState === 'complete') setTimeout(view, 0); else addEventListener('load', () => setTimeout(view, 0));
+  opened = where => send({ kind: 'event', event: 'cookie_open', label: where });
   picked = pick => {
     if (pick === 'yes' || pick === 'once') { useCookie(pick === 'yes'); if (vid) send({ kind: 'event', event: 'cookie_allow', label: pick === 'yes' ? 'always' : 'this time' }); }
     else { dropCookie(); vid = ''; vnew = ''; send({ kind: 'event', event: 'cookie_decline' }); }
