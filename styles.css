@@ -370,22 +370,9 @@ form[hidden] { display: none; }
   .booking:has(#services) { justify-content: center; padding: 0 18px; }   /* one frame at a time now, so it sits in the middle */
 }
 
-/* the cookie note: a small slip pinned above "ig", framed like a print (the same offset outline as the booking cards).
-   two plain words to pick from, the same weight, nothing pushed. shown only until a choice is made. */
-.cookie-note { position: fixed; right: 24px; bottom: 44px; z-index: 6; width: min(31ch, calc(100vw - 48px));
-  background: var(--paper); color: var(--ink); padding: 12px 14px 10px;
-  outline: 1px solid var(--ink); outline-offset: 5px; font-size: 10px; line-height: 1.7; }
-.cookie-note p { margin: 0; }
-.cookie-note a { color: var(--muted); }
-.cookie-note a:hover { color: var(--ink); }
-.cookie-note .pick { display: flex; gap: 2.4em; margin-top: 8px; }
-.cookie-note button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink);
-  background: none; border: 0; padding: 0; cursor: pointer; }
-.cookie-note button:hover { text-decoration: line-through; }
-.cookie-note button:focus-visible, .cookie-note a:focus-visible, [data-cookie-choice]:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+/* the cookie switch on the privacy and legal pages (no pop-up, Logan 2026-12-07): plain words, underlined like a link. */
+[data-cookie-choice]:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 button[data-cookie-choice] { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;
   background: none; border: 0; border-bottom: 1px solid var(--muted); padding: 0; cursor: pointer; }
 button[data-cookie-choice]:hover { text-decoration: line-through; }
-@media (max-width: 720px) {
-  .cookie-note { right: 18px; left: 18px; bottom: 46px; width: auto; }
-}
+button[data-cookie-choice]:disabled { border-bottom: 0; cursor: default; text-decoration: none; }

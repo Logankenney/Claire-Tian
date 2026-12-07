@@ -2,9 +2,10 @@
 // docs/cookies-register.json. see legal.html.
 // visit any page with ?notrack to stop counting this browser (for logan and claire), ?track to start again.
 // the visitor cookie (Logan 2026-12-03, "Add the visitor cookie"): a random number in "ct-visitor", set only after the
-// visitor presses "allow" on the cookie note, so returning visitors can be counted. "no cookie" sets none. the choice is
-// kept in localStorage "ct-consent" and can be changed from any element with data-cookie-choice (privacy and legal pages).
-// browsers that send global privacy control, or that opened ?notrack, are not counted and never see the note.
+// visitor allows it, so returning visitors can be counted. no pop-up asks (Logan 2026-12-07, "remove cookie pop up, only
+// show disclosures in privacy"): with no choice made, no cookie is set. the choice is a plain switch on the privacy and
+// legal pages (any button with data-cookie-choice) and is kept in localStorage "ct-consent".
+// browsers that send global privacy control, or that opened ?notrack, are not counted and get no cookie.
 // when the visitor has joined and is signed in (auth.js), each counted page view is also added to their account
 // (link_visit, crm/schema.sql), so the crm shows what members look at. signed-out visitors are not linked to anyone.
 (() => {
@@ -33,45 +34,30 @@
     if (readCookie() !== vid) { vid = ''; vnew = ''; }      // the browser refused it
   };
 
-  // the note that asks. built here so every page has it; styled in styles.css (.cookie-note)
-  let note = null;
-  const ask = (onPick) => {
-    if (note) note.remove();
-    note = document.createElement('section');
-    note.className = 'cookie-note';
-    note.setAttribute('role', 'region');
-    note.setAttribute('aria-label', 'cookie choice');
-    note.innerHTML = off
-      ? '<p>counting is off in this browser, so no cookie is set.</p><p class="pick"><button type="button" data-pick="ok">ok</button></p>'
-      : '<p>one cookie? it lets claire see when your browser comes back. a random number, nothing about you, kept 13 months.' +
-        ' <a href="legal.html#choices">privacy</a></p>' +
-        '<p class="pick"><button type="button" data-pick="yes">allow</button><button type="button" data-pick="no">no cookie</button></p>';
-    note.addEventListener('click', e => {
-      const b = e.target.closest && e.target.closest('button[data-pick]');
-      if (!b) return;
-      const pick = b.dataset.pick;
-      note.remove(); note = null;
-      if (pick === 'ok') return;
-      try { localStorage.setItem(CHOICE, pick); } catch (er) {}
-      onPick(pick);
-    });
-    document.body.appendChild(note);
-  };
+  // the switch on the privacy and legal pages: a button with data-cookie-choice, hidden until this script runs.
+  // it says what the cookie is now and turns it the other way.
   let picked = () => {};
+  const label = () => off ? 'counting is off in this browser, so no cookie is set'
+    : choice() === 'yes' ? 'the cookie is on. turn it off' : 'the cookie is off. allow it';
+  const show = () => document.querySelectorAll('[data-cookie-choice]').forEach(b => {
+    b.textContent = label(); b.hidden = false; b.disabled = off;
+  });
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show); else show();
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-cookie-choice]');
-    if (!t) return;
+    if (!t || off) return;
     e.preventDefault();
-    ask(p => picked(p));
-    const first = note && note.querySelector('button');
-    if (first) first.focus();
+    const pick = choice() === 'yes' ? 'no' : 'yes';
+    try { localStorage.setItem(CHOICE, pick); } catch (er) {}
+    picked(pick);
+    show();
   });
 
   if (off) return;
   if (!/claire-tian\.com$/.test(location.hostname)) return;
-  if (choice() === 'yes') {                       // allowed before: use the cookie; if it is gone (expired or cleared), ask again
+  if (choice() === 'yes') {                       // allowed before: use the cookie; if it is gone (expired or cleared), it stays off until allowed again
     vid = readCookie(); vnew = vid ? '0' : '';
-    if (!vid) try { localStorage.removeItem(CHOICE); } catch (e) {}
+    if (!vid) { try { localStorage.removeItem(CHOICE); } catch (e) {} show(); }
   } else if (choice() === 'no') dropCookie();
 
   const file = location.pathname.split('/').pop() || 'index.html';
@@ -101,7 +87,6 @@
     if (pick === 'yes') { useCookie(); if (vid) send({ kind: 'event', event: 'cookie_allow' }); }
     else { dropCookie(); vid = ''; vnew = ''; send({ kind: 'event', event: 'cookie_decline' }); }
   };
-  if (!choice()) { if (document.body) ask(picked); else addEventListener('DOMContentLoaded', () => ask(picked)); }
   if (window.ctAuth && ctAuth.signedIn()) setTimeout(() => ctAuth.rpc('link_visit', { p_session: base.sid, p_page: page }).catch(() => {}), 1500);
 
   // how far the sideways strip was scrolled, in percent
