@@ -475,3 +475,8 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
   .reel.prints .frame { width: calc(100vw - 36px); height: calc(100svh - 185px); max-height: calc((100vw - 36px) * 19.5 / 9); }
 }
 @media print { .no-print { display: none !important; } }
+/* the originals countdown: one quiet line, bottom right, beside "ig", on the prints pages only */
+.orig { position: fixed; right: 52px; bottom: 18px; font-size: 9px; color: var(--muted); opacity: .7; z-index: 4; pointer-events: none; }
+.prints figcaption { opacity: .8; }
+.lines .left { grid-column: 1 / -1; opacity: .8; }
+@media (max-width: 720px) { .orig { right: 44px; bottom: 14px; } }

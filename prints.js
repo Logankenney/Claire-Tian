@@ -64,6 +64,18 @@ const rows = (dl, pairs) => { dl.innerHTML = ''; pairs.forEach(([k, v]) => { con
 
 bagLink();
 
+// the countdown (Logan, 2026-12-08): every prints page carries one quiet line, bottom right beside "ig":
+// how many originals are left across every picture, out of how many there ever will be
+(async () => {
+  if (!document.querySelector('.reel.prints, #shop, #bag, #order')) return;
+  const el = document.createElement('span'); el.className = 'orig'; el.setAttribute('aria-live', 'polite');
+  document.body.append(el);
+  const [names, p, t] = await Promise.all([printable(), prices(), taken()]);
+  if (!names.length) return el.remove();
+  const all = names.length * p.edition, left = names.reduce((s, n) => s + leftOf(p, t, n), 0);
+  el.textContent = 'originals available ' + left.toLocaleString('en-US') + ' / ' + all.toLocaleString('en-US');
+})();
+
 // ---- prints.html: every print, newest first, with how many are left ----------------------------------------------
 const wall = document.querySelector('.reel.prints');
 if (wall) (async () => {
@@ -77,7 +89,7 @@ if (wall) (async () => {
     a.href = 'print.html?p=' + encodeURIComponent(name);
     a.setAttribute('aria-label', describe(name) + ', print, ' + (left ? left + ' of ' + p.edition + ' left' : 'sold out'));
     if (!left) f.classList.add('out');
-    const c = document.createElement('figcaption'); c.textContent = left ? left + ' of ' + p.edition + ' left' : 'sold out';
+    const c = document.createElement('figcaption'); c.textContent = left ? 'originals available ' + left + ' / ' + p.edition : 'originals gone';
     f.append(c); wall.append(f);
   });
 })();
@@ -120,7 +132,7 @@ if (shop) (async () => {
   const draw = () => {
     const inBag = bag.get().filter(x => x.photo === name).length;
     const left = leftOf(p, t, name);
-    $('p-left').textContent = left ? 'edition of ' + p.edition + ' · ' + left + ' left' : 'edition of ' + p.edition + ' · sold out';
+    $('p-left').textContent = left ? 'originals available ' + left + ' / ' + p.edition : 'originals gone';
     $('p-total').textContent = money(lineCents(p, pick));
     // the preview: the frame colour around the photo, and the photo larger for a larger size
     mount.dataset.frame = pick.frame;
@@ -158,10 +170,12 @@ if (bagEl) (async () => {
       const li = document.createElement('li');
       const a = document.createElement('a'); a.href = 'print.html?p=' + encodeURIComponent(it.photo); a.className = 'nm'; a.textContent = describe(it.photo);
       const d = document.createElement('span'); d.className = 'sub'; d.textContent = nameOf(p, 'sizes', it.size) + ' · ' + nameOf(p, 'frames', it.frame);
+      const left = leftOf(p, t, it.photo);
+      const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' / ' + p.edition;
       const c = document.createElement('span'); c.className = 'pr'; c.textContent = money(lineCents(p, it));
       const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = 'remove'; x.setAttribute('aria-label', 'remove ' + describe(it.photo));
       x.addEventListener('click', () => { const nb = bag.get(); nb.splice(i, 1); bag.set(nb); draw(); });
-      li.append(a, c, d, x); list.append(li);
+      li.append(a, c, d, x, o); list.append(li);
     });
     $('b-empty').hidden = !!b.length;
     const lines = b.map(it => lineCents(p, it));
