@@ -480,3 +480,8 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 .prints figcaption { opacity: .8; }
 .lines .left { grid-column: 1 / -1; opacity: .8; }
 @media (max-width: 720px) { .orig { right: 44px; bottom: 14px; } }
+.trio { display: grid; grid-template-columns: 1fr 5ch 7ch; gap: 10px; }
+.card.step select { font: inherit; letter-spacing: inherit; text-transform: lowercase; color: var(--ink); background: transparent; border: 0;
+  border-bottom: 1px solid var(--line); border-radius: 0; padding: 5px 0; width: 100%; appearance: none; cursor: pointer; }
+.card.step select:focus { outline: 0; border-bottom-color: var(--ink); }
+#o-sum a.go { border-bottom: 1px solid var(--ink); }

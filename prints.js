@@ -196,11 +196,15 @@ if (bagEl) (async () => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const b = bag.get(), f = form.elements;
-    const order = { items: b, name: f.name.value.trim(), email: f.email.value.trim(), address: f.address.value.trim(), country: f.country.value.trim() || 'united states', website: f.website.value };
+    const ship = { street: f.street.value.trim(), city: f.city.value.trim(), state: f.state.value.trim(), zip: f.zip.value.trim(), country: f.country.value };
+    const order = { items: b, name: f.name.value.trim(), email: f.email.value.trim(), ship, website: f.website.value,
+      address: [ship.street, ship.city, [ship.state, ship.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '), country: f.country.selectedOptions[0].textContent };
     if (!b.length) return;
     if (!order.name) { status.textContent = 'a name for the parcel.'; return f.name.focus(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(order.email)) { status.textContent = 'an email, for the receipt.'; return f.email.focus(); }
-    if (order.address.length < 8) { status.textContent = 'where it goes. street, city, zip.'; return f.address.focus(); }
+    if (ship.street.length < 4) { status.textContent = 'where it goes: street and number.'; return f.street.focus(); }
+    if (!ship.city) { status.textContent = 'and the city.'; return f.city.focus(); }
+    if (!ship.zip && ship.country !== '') { status.textContent = 'and the zip.'; return f.zip.focus(); }
     if (!f.agree.checked) { status.textContent = 'tick the box first.'; return f.agree.focus(); }
     send.disabled = true; status.textContent = 'sending…';
     const keep = (ref, out) => {
@@ -237,8 +241,10 @@ if (orderEl) (async () => {
   let live = null;
   if (o.by !== 'email') try { const r = await fetch(PRINT_URL + '?ref=' + encodeURIComponent(ref)); if (r.ok) live = await r.json(); } catch (e) {}
   const items = live && live.items ? live.items : o.items;
-  const paid = live && live.status === 'paid';
-  $('o-head').textContent = paid ? 'paid. she has it.' : o.by === 'email' ? 'sent from your email app.' : 'ordered. she has it.';
+  const st = live ? live.status : '';
+  const paid = ['paid', 'at lab', 'printed', 'shipped', 'delivered'].includes(st);
+  const HEAD = { 'paid': 'paid. she has it.', 'at lab': 'at the lab. coming off the negative.', 'printed': 'printed and signed.', 'shipped': 'on its way.', 'delivered': 'delivered.' };
+  $('o-head').textContent = HEAD[st] || (o.by === 'email' ? 'sent from your email app.' : 'ordered. she has it.');
   const ul = $('o-items'); ul.innerHTML = '';
   items.forEach(it => {
     const li = document.createElement('li');
@@ -250,8 +256,14 @@ if (orderEl) (async () => {
   const total = live ? live.total_cents : o.total_cents;
   rows($('o-sum'), [['to', o.name || '—'], ['ship to', o.address ? o.address + (o.country ? ', ' + o.country : '') : '—'], ['total', total != null ? money(total) : 'she will write with the price'],
     ['paid', paid ? 'yes' : 'not yet']]);
+  // once shipped: the carrier and a tracking link (aftership's page when it is set up, else the carrier's)
+  if (live && live.tracking_url) {
+    const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), a = document.createElement('a');
+    dt.textContent = 'track'; a.href = live.tracking_url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'go';
+    a.textContent = [live.carrier, live.tracking_no].filter(Boolean).join(' ') || 'track it'; dd.append(a); d.append(dt, dd); $('o-sum').append(d);
+  }
   $('o-ref').textContent = ref;
-  $('o-next').textContent = paid ? 'she prints it, signs it, and the certificate goes on the back. she writes when it ships.'
+  $('o-next').textContent = st === 'shipped' ? 'signed, certificate on the back, on its way.' : st === 'delivered' ? 'keep the certificate with the print.' : paid ? 'she prints it, signs it, and the certificate goes on the back. she writes when it ships.'
     : o.by === 'email' ? 'if your email app did not open, write to ' + PRINT_EMAIL + ' with the ref.'
     : 'your editions are held. she writes with the price and a payment link.';
 })();

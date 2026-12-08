@@ -14,6 +14,7 @@
 //   PRINT_FROM         optional, default "claire tian <prints@claire-tian.com>"
 //   STRIPE_SECRET_KEY  stripe key (already set for stripe-paid)
 //   SITE_URL           optional, default https://www.claire-tian.com
+//   SHIPPO_API_KEY     optional: checks the ship-to address at checkout (shippo address validation)
 // Deploy: supabase functions deploy print --no-verify-jwt   (buyers are not signed in)
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -59,10 +60,10 @@ Deno.serve(async (req) => {
     const ref = (new URL(req.url).searchParams.get("ref") || "").toLowerCase();
     if (!ref) { const { data } = await db.rpc("prints_taken"); return out(200, { taken: data ?? {} }); }
     if (!/^pr-[a-z0-9]{5}$/.test(ref)) return out(400, { error: "no such order" });
-    const { data: o } = await db.from("print_orders").select("id, status, total_cents").eq("ref", ref).maybeSingle();
+    const { data: o } = await db.from("print_orders").select("id, status, total_cents, carrier, tracking_no, tracking_url").eq("ref", ref).maybeSingle();
     if (!o) return out(404, { error: "no such order" });
     const { data: items } = await db.from("print_items").select("photo, edition, size, frame, cents").eq("order_id", o.id).order("cert_no");
-    return out(200, { status: o.status, total_cents: o.total_cents, items });
+    return out(200, { status: o.status, total_cents: o.total_cents, carrier: o.carrier, tracking_no: o.tracking_no, tracking_url: o.tracking_url, items });
   }
   if (req.method !== "POST") return out(405, { error: "get or post" });
 
@@ -71,9 +72,23 @@ Deno.serve(async (req) => {
   if (b.website) return out(200, { ref: "pr-00000", url: null, items: [], total_cents: null });   // robots only
 
   const name = clip(b.name, 120), email = clip(b.email, 200).toLowerCase(), address = clip(b.address, 400), country = clip(b.country, 80) || "united states";
+  const sh = (b.ship && typeof b.ship === "object" ? b.ship : {}) as Record<string, unknown>;
+  const ship = { street: clip(sh.street, 200), city: clip(sh.city, 100), state: clip(sh.state, 60), zip: clip(sh.zip, 20), country: clip(sh.country, 2).toUpperCase() };
   if (!name) return out(400, { error: "a name for the parcel." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return out(400, { error: "an email, for the receipt." });
   if (address.length < 8) return out(400, { error: "where it goes. street, city, zip." });
+  // shippo checks the address can take a parcel (only when SHIPPO_API_KEY is set; a country outside the list is left to claire)
+  let checked: boolean | null = null;
+  const sk = Deno.env.get("SHIPPO_API_KEY");
+  if (sk && ship.country) {
+    try {
+      const r = await fetch("https://api.goshippo.com/addresses/", { method: "POST", headers: { authorization: "ShippoToken " + sk, "content-type": "application/json" },
+        body: JSON.stringify({ name, street1: ship.street, city: ship.city, state: ship.state, zip: ship.zip, country: ship.country, email, validate: true }) });
+      const a = await r.json();
+      checked = !!a?.validation_results?.is_valid;
+      if (r.ok && !checked) return out(400, { error: "that address does not check out. look at the street, city and zip." });
+    } catch (e) { console.error("shippo", e); }
+  }
   const raw = Array.isArray(b.items) ? b.items.slice(0, 20) : [];
   if (!raw.length) return out(400, { error: "the bag is empty." });
 
@@ -99,7 +114,7 @@ Deno.serve(async (req) => {
   const toStripe = priced && !!key;
   const ref = newRef();
   const { data: claim, error } = await db.rpc("prints_claim", { p_ref: ref, p_name: name, p_email: email, p_address: address, p_country: country,
-    p_status: toStripe ? "held" : "requested", p_total: total, p_items: items });
+    p_status: toStripe ? "held" : "requested", p_total: total, p_items: items, p_ship: ship, p_checked: checked });
   if (error) {
     const m = /sold out: (.+)/.exec(error.message);
     if (m) return out(409, { error: describe(m[1]) + " just sold out. take it out of the bag." });
@@ -118,7 +133,7 @@ Deno.serve(async (req) => {
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         line_items: got.map((i) => ({ quantity: 1, price_data: { currency: p.currency, unit_amount: i.cents!,
           product_data: { name: describe(i.photo) + ", print " + i.edition + " of " + p.edition, description: nm(p.sizes, i.size) + " · " + nm(p.frames, i.frame) + " · hand signed, with certificate of authenticity" } } }))
-          .concat(p.shipping_cents ? [{ quantity: 1, price_data: { currency: p.currency, unit_amount: p.shipping_cents, product_data: { name: "shipping", description: "insured, tracked" } } }] : []),
+          .concat(p.shipping_cents ? [{ quantity: 1, price_data: { currency: p.currency, unit_amount: p.shipping_cents, product_data: { name: "shipping", description: "tracked" } } }] : []),
         success_url: SITE + "/order.html?ref=" + ref, cancel_url: SITE + "/bag.html",
         metadata: { kind: "prints", ref },
       });

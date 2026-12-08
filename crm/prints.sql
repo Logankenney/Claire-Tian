@@ -15,14 +15,29 @@ create table if not exists public.print_orders (
   email text not null,
   address text not null,
   country text not null default 'united states',
+  ship jsonb,                                                    -- {street, city, state, zip, country (iso code)} for the label
+  address_checked boolean,                                       -- shippo said the address is deliverable (null: not checked)
   status text not null default 'held'
-    check (status in ('held', 'requested', 'paid', 'printed', 'shipped', 'cancelled', 'expired')),
+    check (status in ('held', 'requested', 'paid', 'at lab', 'printed', 'shipped', 'delivered', 'cancelled', 'expired')),
   -- held: waiting for stripe (30 min), then expired. requested: a price was not set, claire sends a payment link.
+  -- then fulfilment (supabase/functions/fulfil, run by the jarvis printing and shipping departments):
+  -- paid → at lab (the print job went to the lab) → printed (back, signed, certificate on) → shipped (label bought,
+  -- tracking made) → delivered (aftership says so).
   total_cents int,                                               -- null while a price is not set
   paid_at timestamptz,
   paid_cents int,
   payment text,                                                  -- stripe checkout session id
   emailed boolean not null default false,
+  lab text,                                                      -- which lab has the job, and its job id if it gave one
+  lab_at timestamptz,
+  printed_at timestamptz,
+  carrier text,
+  tracking_no text,
+  tracking_url text,
+  label_url text,                                                -- shippo label pdf (staff only, never shown to the buyer)
+  ship_cents int,                                                -- what the label cost
+  shipped_at timestamptz,
+  delivered_at timestamptz,
   note text
 );
 create table if not exists public.print_items (
@@ -59,7 +74,7 @@ $$;
 
 -- place an order. p_items: [{photo, size, frame, cents}]. answers the items with their edition numbers.
 create or replace function public.prints_claim(p_ref text, p_name text, p_email text, p_address text, p_country text,
-  p_status text, p_total int, p_items jsonb) returns jsonb
+  p_status text, p_total int, p_items jsonb, p_ship jsonb default null, p_checked boolean default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare o print_orders; it jsonb; ph text; n int; k int := 0; out jsonb := '[]'::jsonb;
 begin
@@ -67,8 +82,8 @@ begin
   for ph in select distinct x->>'photo' from jsonb_array_elements(p_items) x order by 1 loop
     perform pg_advisory_xact_lock(hashtext('print:' || ph));
   end loop;
-  insert into print_orders(ref, name, email, address, country, status, total_cents)
-    values (p_ref, p_name, p_email, p_address, p_country, p_status, p_total) returning * into o;
+  insert into print_orders(ref, name, email, address, country, status, total_cents, ship, address_checked)
+    values (p_ref, p_name, p_email, p_address, p_country, p_status, p_total, p_ship, p_checked) returning * into o;
   for it in select * from jsonb_array_elements(p_items) loop
     k := k + 1;
     select min(e) into n from generate_series(1, 10) e
@@ -106,6 +121,6 @@ begin
 end $$;
 
 revoke all on function public.prints_release(), public.prints_taken(),
-  public.prints_claim(text, text, text, text, text, text, int, jsonb) from public, anon, authenticated;
+  public.prints_claim(text, text, text, text, text, text, int, jsonb, jsonb, boolean) from public, anon, authenticated;
 revoke all on function public.crm_prints(), public.crm_print_update(uuid, jsonb) from public, anon;
 grant execute on function public.crm_prints(), public.crm_print_update(uuid, jsonb) to authenticated;

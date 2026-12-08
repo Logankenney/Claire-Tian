@@ -38,3 +38,11 @@ each print, at most 10 of a picture, saves to `public.print_orders`, emails clai
 4. **stripe**: add `checkout.session.expired` to the webhook's events (it already has `checkout.session.completed`).
    the shop makes its own checkout pages from the prices, so no payment links are needed for prints.
 5. **email**: optional secret `PRINT_FROM` (default `prints@claire-tian.com`, on the domain verified in resend).
+
+### fulfilment (printing and shipping)
+
+`functions/fulfil` runs an order from paid to delivered: lab handoff, claire's signature and certificate, shippo
+rates and label, aftership tracking. the jarvis printing and shipping departments call it; the interface is
+`docs/prints-fulfilment.md`. setup: deploy it (`supabase functions deploy fulfil --no-verify-jwt`), set the secrets
+listed there, and in aftership add a webhook to `.../functions/v1/fulfil?hook=aftership`. shippo also checks each
+ship-to address at checkout once `SHIPPO_API_KEY` is set.

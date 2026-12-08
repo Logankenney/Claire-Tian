@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body class="dump">
   <aside class="side">
@@ -56,8 +56,19 @@
         <div class="fields">
           <label for="c-name">name</label><input id="c-name" name="name" autocomplete="name" spellcheck="false">
           <label for="c-email">email</label><input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
-          <label for="c-address">ship to</label><input id="c-address" name="address" placeholder="street, city, state, zip" autocomplete="street-address" spellcheck="false">
-          <label for="c-country">country</label><input id="c-country" name="country" placeholder="united states" autocomplete="country-name" spellcheck="false">
+          <label for="c-street">ship to</label><input id="c-street" name="street" placeholder="street and number" autocomplete="address-line1" spellcheck="false">
+          <div class="trio">
+            <input name="city" aria-label="city" placeholder="city" autocomplete="address-level2" spellcheck="false">
+            <input name="state" aria-label="state" placeholder="state" autocomplete="address-level1" spellcheck="false">
+            <input name="zip" aria-label="zip" placeholder="zip" autocomplete="postal-code" spellcheck="false">
+          </div>
+          <label for="c-country">country</label>
+          <select id="c-country" name="country" autocomplete="country">
+            <option value="US">united states</option><option value="CA">canada</option><option value="GB">united kingdom</option>
+            <option value="FR">france</option><option value="DE">germany</option><option value="IT">italy</option><option value="ES">spain</option>
+            <option value="PT">portugal</option><option value="NL">netherlands</option><option value="CZ">czechia</option>
+            <option value="JP">japan</option><option value="AU">australia</option><option value="">somewhere else</option>
+          </select>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="tick"><input name="agree" type="checkbox"><span>i understand each print is one of a numbered edition of 10, made to order (<a href="legal.html">terms</a>)</span></label>
         </div>
@@ -73,6 +84,6 @@
 <script src="site.js?v=21"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=5" defer></script>
-<script src="prints.js?v=4"></script>
+<script src="prints.js?v=5"></script>
 </body>
 </html>
