@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>certificate of authenticity · claire tian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<!-- the certificate of authenticity for one print (Logan, 2026-12-08): claire prints it on card, 4 by 6 inches, signs it
+     and attaches it to the back of the print so it can be taken off. it is made from the link in the order email
+     (supabase/functions/print), which carries everything it says:
+     certificate.html?c=<certificate no>&p=<photo file>&e=<edition>&of=10&s=<size>&f=<frame>&d=<date> -->
+<style>
+  @page { size: 4in 6in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e4ddcd; color: #0e0e0e; font: 300 10px/1.7 "DM Mono", ui-monospace, Menlo, monospace; letter-spacing: .04em; text-transform: lowercase; }
+  .bar { padding: 14px 18px; display: flex; gap: 18px; font-size: 11px; }
+  .bar button { font: inherit; text-transform: lowercase; background: none; border: 0; border-bottom: 1px solid #0e0e0e; padding: 0; cursor: pointer; }
+  .card { width: 4in; height: 6in; margin: 10px auto 40px; background: #efe8d9; padding: .32in .3in; display: flex; flex-direction: column; position: relative; }
+  .card::before { content: ""; position: absolute; inset: .12in; border: 1px solid #0e0e0e; pointer-events: none; }
+  .cut { position: absolute; inset: 0; outline: 1px dashed #8f897b; outline-offset: 0; pointer-events: none; }
+  h1 { font: 400 13px/1.3 "DM Mono", monospace; letter-spacing: .32em; margin: .06in 0 0; }
+  .k { color: #8f897b; font-size: 8px; }
+  .shot { width: 1.1in; aspect-ratio: 2 / 3; object-fit: cover; display: block; margin: .16in 0 .1in; filter: grayscale(1) contrast(1.08); }
+  dl { margin: 0; font-size: 9px; }
+  dl div { display: flex; align-items: baseline; }
+  dt { flex: 1; display: flex; color: #8f897b; }
+  dt::after { content: ""; flex: 1; margin: 0 6px; border-bottom: 1px dotted #8f897b; transform: translateY(-3px); }
+  dd { margin: 0; text-align: right; }
+  .say { font-size: 8.5px; margin: .12in 0 0; }
+  .sign { margin-top: auto; display: flex; gap: .2in; font-size: 8px; color: #8f897b; }
+  .sign div { flex: 1; border-top: 1px solid #0e0e0e; padding-top: 3px; }
+  .no { position: absolute; right: .3in; top: .3in; font-size: 8px; color: #8f897b; }
+  @media print { html, body { background: none; } .bar { display: none; } .card { margin: 0; } .cut { display: none; } }
+</style>
+</head>
+<body>
+  <div class="bar"><button type="button" onclick="print()">print</button><span class="k">4 × 6 in. sign it, then fix it to the back of the print so it lifts off.</span></div>
+  <article class="card" aria-label="certificate of authenticity">
+    <span class="cut" aria-hidden="true"></span>
+    <span class="k">claire tian</span>
+    <h1>certificate of authenticity</h1>
+    <span class="no" id="c-no"></span>
+    <img class="shot" id="c-shot" alt="">
+    <dl>
+      <div><dt>print</dt><dd id="c-name">—</dd></div>
+      <div><dt>edition</dt><dd id="c-ed">— / 10</dd></div>
+      <div><dt>size</dt><dd id="c-size">—</dd></div>
+      <div><dt>frame</dt><dd id="c-frame">—</dd></div>
+      <div><dt>taken</dt><dd id="c-taken">—</dd></div>
+      <div><dt>camera</dt><dd id="c-camera">—</dd></div>
+      <div><dt>film</dt><dd id="c-film">—</dd></div>
+      <div><dt>issued</dt><dd id="c-date">—</dd></div>
+    </dl>
+    <p class="say">this is an original print, one of a limited edition of <span id="c-of">10</span>, never to be printed again past that number. the negative is resin produced. each original print is hand signed by claire tian. this certificate is removable: keep it with the print.</p>
+    <div class="sign"><div>claire tian</div><div>date</div></div>
+  </article>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const name = q.get('p') || '';
+  const set = (id, v) => { if (v) $(id).textContent = v; };
+  const describe = n => n.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim();
+  const [P, D] = await Promise.all(['prints/prices.json', 'photos/details.json'].map(u => fetch(u).then(r => r.json()).catch(() => ({}))));
+  const nm = (kind, id) => ((P[kind] || []).find(x => x.id === id) || { name: id }).name;
+  const of = q.get('of') || P.edition || 10;
+  set('c-no', q.get('c')); set('c-name', describe(name)); set('c-of', String(of));
+  set('c-ed', (q.get('e') || '—') + ' / ' + of); set('c-size', nm('sizes', q.get('s'))); set('c-frame', nm('frames', q.get('f')));
+  set('c-date', q.get('d') || new Date().toISOString().slice(0, 10).replace(/-/g, '.'));
+  if (/^[\w.-]+$/.test(name)) { $('c-shot').src = 'photos/w400/' + encodeURIComponent(name); $('c-shot').onerror = function () { this.onerror = null; this.src = 'photos/' + encodeURIComponent(name); }; }
+  const s = name.replace(/\.[^.]+$/, '').replace(/[-_]\d+$/, ''), f = Object.assign({}, D[s], D[name]);
+  set('c-taken', [f.date, f.location].filter(Boolean).join(', ')); set('c-camera', f.camera); set('c-film', f.film);
+})();
+</script>
+</body>
+</html>

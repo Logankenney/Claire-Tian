@@ -1,0 +1,18 @@
+{
+ "edition": 10,
+ "currency": "usd",
+ "sizes": [
+  {"id": "8x12", "name": "8 × 12 in", "cents": null},
+  {"id": "12x18", "name": "12 × 18 in", "cents": null},
+  {"id": "16x24", "name": "16 × 24 in", "cents": null},
+  {"id": "20x30", "name": "20 × 30 in", "cents": null}
+ ],
+ "frames": [
+  {"id": "none", "name": "no frame", "cents": 0},
+  {"id": "black", "name": "black wood", "cents": null},
+  {"id": "white", "name": "white wood", "cents": null},
+  {"id": "oak", "name": "natural oak", "cents": null}
+ ],
+ "shipping_cents": null,
+ "leave_out": ["2026-10-10-caymans-wedding"]
+}
