@@ -14,9 +14,12 @@ const NOTES = [
 ];
 
 const $ = id => document.getElementById(id);
-const money = c => c == null ? 'tbd' : '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+let EST = false;   // prices.json "estimate": true shows every price with a ~ and sends orders as requests, not to stripe
+const money = c => c == null ? 'tbd' : (EST ? '~' : '') + '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 let pricesP, takenP;
-const prices = () => pricesP || (pricesP = fetch('prints/prices.json', { cache: 'no-cache' }).then(r => r.json()));
+const prices = () => pricesP || (pricesP = fetch('prints/prices.json', { cache: 'no-cache' }).then(r => r.json()).then(p => { EST = !!p.estimate; return p; }));
+// a frame's price can be one number, or one per size: { "<size id>": cents }
+const frameCents = (f, size) => f == null || f.cents == null ? null : typeof f.cents === 'object' ? (f.cents[size] ?? null) : f.cents;
 // the bag lives in this browser only: [{ photo, size, frame }]. one line is one print, so one edition.
 const bag = {
   get() { try { const b = JSON.parse(localStorage.getItem('ct-bag') || '[]'); return Array.isArray(b) ? b : []; } catch (e) { return []; } },
@@ -52,7 +55,8 @@ async function printable() {
 }
 const lineCents = (p, it) => {
   const s = p.sizes.find(x => x.id === it.size), f = p.frames.find(x => x.id === it.frame);
-  return s && f && s.cents != null && f.cents != null ? s.cents + f.cents : null;
+  const fc = frameCents(f, it.size);
+  return s && f && s.cents != null && fc != null ? s.cents + fc : null;
 };
 const nameOf = (p, kind, id) => ((p[kind] || []).find(x => x.id === id) || { name: id }).name;
 const leftOf = (p, t, photo) => Math.max(0, (p.edition || 10) - (Number(t[photo]) || 0));
@@ -105,7 +109,7 @@ if (shop) (async () => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id;
       b.setAttribute('aria-pressed', i === 0);
       const n = document.createElement('span'); n.className = 'nm'; n.textContent = o.name;
-      const c = document.createElement('span'); c.className = 'pr'; c.textContent = kind === 'frame' && o.cents === 0 ? '—' : (kind === 'frame' && o.cents != null ? '+ ' : '') + money(o.cents);
+      const c = document.createElement('span'); c.className = 'pr'; c.textContent = money(o.cents);
       b.append(n, c);
       b.addEventListener('click', () => { pick[kind] = o.id; ul.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
       li.append(b); ul.append(li);
@@ -120,6 +124,8 @@ if (shop) (async () => {
     $('p-total').textContent = money(lineCents(p, pick));
     // the preview: the frame colour around the photo, and the photo larger for a larger size
     mount.dataset.frame = pick.frame;
+    // what each frame adds at the chosen size
+    $('p-frame').querySelectorAll('button').forEach(b => { const c = frameCents(p.frames.find(f => f.id === b.dataset.id), pick.size); b.querySelector('.pr').textContent = c === 0 ? '—' : c == null ? 'tbd' : '+ ' + money(c); });
     const k = p.sizes.findIndex(s => s.id === pick.size);
     mount.style.setProperty('--scale', String(0.64 + 0.36 * (k / Math.max(1, p.sizes.length - 1))));
     add.disabled = left - inBag <= 0;
@@ -163,9 +169,10 @@ if (bagEl) (async () => {
     const ship = b.length ? p.shipping_cents : 0;
     rows($('b-sum'), [['prints', String(b.length)], ['subtotal', b.length ? money(sub) : '—'], ['shipping', b.length ? money(ship) : '—'],
       ['total', b.length ? money(sub == null || ship == null ? null : sub + ship) : '—']]);
-    const priced = b.length && sub != null && ship != null;
+    const priced = b.length && sub != null && ship != null && !p.estimate;
     send.textContent = priced ? 'pay' : 'send order';
     $('b-how').textContent = !b.length ? '' : priced ? 'you pay by card on the next page (stripe). apple pay and google pay work too.'
+      : p.estimate && sub != null ? 'prices with a ~ are estimates. send the order, she holds your editions and writes with the final price and a payment link.'
       : 'prices are being set. send the order and she holds your editions and writes with the price and a payment link.';
     form.classList.toggle('off', !b.length);
     send.disabled = !b.length;

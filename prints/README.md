@@ -16,7 +16,9 @@ only ever written here. amounts are in cents. `null` means not set yet: the page
 an unset price is sent as a request (claire answers with a payment link) instead of going to stripe.
 
 - `sizes`: every size is 2 by 3, the shape of a 35mm negative, so a print is never cropped.
-- `frames`: "no frame" costs nothing extra; the others add their price to the size.
+- `frames`: "no frame" costs nothing extra; the others add their price to the size, one price per size.
+- `estimate`: true while the prices are estimates (2026-12-08). every price shows with a ~ and every order goes in as a
+  request; nothing is charged. set it to false once Logan confirms the prices, and checkout goes to stripe.
 - `shipping_cents`: once per order.
 - `leave_out`: sets (file name without its number) or single files that are never sold as prints.
 - only film photos are prints: a photo whose film or camera is "digital" in `photos/details.json` is left out,

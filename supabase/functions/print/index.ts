@@ -33,8 +33,8 @@ const describe = (n: string) => n.replace(/\.[^.]+$/, "").replace(/^\d{4}[-_.]?\
 const setOf = (n: string) => n.replace(/\.[^.]+$/, "").replace(/[-_]\d+$/, "");
 const money = (c: number | null) => c == null ? "tbd" : "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
 
-type Opt = { id: string; name: string; cents: number | null };
-type Prices = { edition: number; currency: string; sizes: Opt[]; frames: Opt[]; shipping_cents: number | null; leave_out: string[] };
+type Opt = { id: string; name: string; cents: number | null | Record<string, number> };
+type Prices = { estimate?: boolean; edition: number; currency: string; sizes: Opt[]; frames: Opt[]; shipping_cents: number | null; leave_out: string[] };
 const site = async (path: string) => { const r = await fetch(SITE + "/" + path, { headers: { "cache-control": "no-cache" } }); if (!r.ok) throw new Error(path + " " + r.status); return r.json(); };
 
 // the prints on sale: the same rule as printable() in prints.js
@@ -83,7 +83,8 @@ Deno.serve(async (req) => {
   for (const it of raw as Record<string, unknown>[]) {
     const photo = clip(it.photo, 120), s = p.sizes.find((x) => x.id === it.size), f = p.frames.find((x) => x.id === it.frame);
     if (!sale.has(photo) || !s || !f) return out(400, { error: "something in the bag is not for sale. take it out and try again." });
-    items.push({ photo, size: s.id, frame: f.id, cents: s.cents != null && f.cents != null ? s.cents + f.cents : null });
+    const fc = f.cents == null ? null : typeof f.cents === "object" ? (f.cents[s.id] ?? null) : f.cents;
+    items.push({ photo, size: s.id, frame: f.id, cents: typeof s.cents === "number" && fc != null ? s.cents + fc : null });
   }
 
   // no more than 3 orders a day from one email
@@ -91,7 +92,8 @@ Deno.serve(async (req) => {
     .gte("at", new Date(Date.now() - 86400000).toISOString()).neq("status", "expired");
   if ((count ?? 0) >= 3) return out(429, { error: "that is enough for today. write to hello@claire-tian.com." });
 
-  const priced = items.every((i) => i.cents != null) && p.shipping_cents != null;
+  // estimated prices (prices.json "estimate": true) are never charged: the order goes in as a request
+  const priced = !p.estimate && items.every((i) => i.cents != null) && p.shipping_cents != null;
   const total = priced ? items.reduce((s, i) => s + (i.cents as number), 0) + (p.shipping_cents as number) : null;
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   const toStripe = priced && !!key;
@@ -133,7 +135,7 @@ Deno.serve(async (req) => {
   if (to && rk) {
     const day = new Date().toISOString().slice(0, 10).replace(/-/g, ".");
     const cert = (i: typeof got[number]) => SITE + "/certificate.html?" + new URLSearchParams({ c: i.cert_no, p: i.photo, e: String(i.edition), of: String(p.edition), s: i.size, f: i.frame, d: day });
-    const head: [string, string][] = [["ref", ref], ["name", name], ["email", email], ["ship to", address + ", " + country], ["total", money(total)],
+    const head: [string, string][] = [["ref", ref], ["name", name], ["email", email], ["ship to", address + ", " + country], ["total", total != null ? money(total) : p.estimate ? "estimate only, send the final price" : "tbd"],
       ["pay", url ? "stripe checkout, waiting (30 min)" : "not paid yet: send them a payment link"]];
     const lines = got.map((i) => `${describe(i.photo)} · ${i.edition}/${p.edition} · ${nm(p.sizes, i.size)} · ${nm(p.frames, i.frame)} · ${money(i.cents)}`);
     const r = await fetch("https://api.resend.com/emails", {
