@@ -6,6 +6,7 @@
 // Calls carry  authorization: Bearer <FULFIL_TOKEN>.
 //   GET  ?queue=printing           orders waiting on the lab or on claire's signature (paid, at lab)
 //   GET  ?queue=shipping           orders printed and signed, waiting for a label (printed)
+//   GET  ?ref=pr-xxxxx             one order: status, carrier, tracking_number, tracking_url, lab_at/printed_at/shipped_at/delivered_at
 //   POST {action:"to_lab",  ref}   sends the print job to the lab (email and/or webhook), marks it "at lab"
 //   POST {action:"printed", ref, signed:true, certificate:true}
 //                                  claire signed every print and fixed its certificate to the back: "printed"
@@ -88,6 +89,13 @@ Deno.serve(async (req) => {
 
   if (!env("FULFIL_TOKEN") || req.headers.get("authorization") !== "Bearer " + env("FULFIL_TOKEN")) return json(401, { error: "no" });
 
+  if (req.method === "GET" && url.searchParams.get("ref")) {
+    // one order, to follow a parcel after the label
+    const o = await order(url.searchParams.get("ref")!);
+    if (!o) return json(404, { error: "no such order" });
+    return json(200, { ref: o.ref, status: o.status, carrier: o.carrier, tracking_number: o.tracking_no, tracking_url: o.tracking_url,
+      lab_at: o.lab_at, printed_at: o.printed_at, shipped_at: o.shipped_at, delivered_at: o.delivered_at, items: o.items });
+  }
   if (req.method === "GET") {
     const q = url.searchParams.get("queue");
     const st = q === "printing" ? ["paid", "at lab"] : q === "shipping" ? ["printed"] : null;

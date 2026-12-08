@@ -34,6 +34,12 @@ delivered. They talk to one edge function, `fulfil` (`supabase/functions/fulfil/
 4. delivery: aftership's webhook (`?hook=aftership`) marks the order `delivered`. without aftership:
    `POST {"action":"delivered","ref":"pr-xxxxx"}`.
 
+## following one order
+
+`GET ?ref=pr-xxxxx`: `{ ref, status, carrier, tracking_number, tracking_url, lab_at, printed_at, shipped_at, delivered_at, items }`.
+`status` (here and on every queue item) is one of the literal strings `held`, `requested`, `paid`, `at lab`, `printed`,
+`shipped`, `delivered`, `cancelled`, `expired`.
+
 ## errors
 
 every refusal is json `{ "error": "..." }`: 401 no token, 404 no such order, 409 wrong stage (the message says which),
