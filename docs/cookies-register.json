@@ -6,7 +6,7 @@
       "name": "ct-visitor",
       "type": "cookie",
       "set_by": "stats.js",
-      "purpose": "counts returning visitors: a random number sent with each visit record. set only after the visitor presses \"allow\" on the cookie note; removed if they choose \"no cookie\" later. not set for browsers that send global privacy control or opened ?notrack",
+      "purpose": "counts returning visitors: a random number sent with each visit record. set only after the visitor allows it with the cookie switch on the privacy or legal page (no pop-up asks); removed if they turn it off later. not set for browsers that send global privacy control or opened ?notrack",
       "kept": "13 months (390 days) from when it is allowed; first-party, Secure, SameSite=Lax",
       "category": "analytics (needs consent)",
       "personal_data": "a pseudonymous id, linked only to that browser's visit records (deleted after 400 days)"
@@ -26,7 +26,7 @@
       "name": "ct-consent",
       "type": "localStorage",
       "set_by": "stats.js",
-      "purpose": "remembers the visitor's cookie choice (yes or no) so the note is not shown again; change it from \"change your cookie choice\" on the privacy and legal pages",
+      "purpose": "remembers the visitor's cookie choice (yes or no), set from the cookie switch on the privacy and legal pages",
       "kept": "until changed or the browser's site data is cleared (asked again if the visitor cookie has expired)",
       "category": "strictly necessary (a privacy choice)",
       "personal_data": "no"
