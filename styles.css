@@ -146,6 +146,10 @@ button.send:hover { border-bottom-color: transparent; }
 /* the contact page only: the prompt, text box and "send" sit half way down, at the left edge where the pictures start on the other pages, text left-justified */
 .sheet.contact { inset: 0 0 0 var(--side); padding: 22px 24px 22px 0; justify-content: center; align-items: flex-start; text-align: left; }
 .sheet.contact form { width: 34ch; max-width: 100%; margin-top: 0; }
+/* the contact page itself (not join): the prompt, text box and "send" sit in the middle of the window, across and down
+   (Logan, 2026-12-08). an equal margin on the right keeps it clear of the menu and centred on the whole page. */
+.sheet.contact:not(.account) { inset: 0 var(--side); padding: 22px 0; align-items: center; text-align: center; }
+.sheet.contact:not(.account) button.send { justify-self: center; }
 
 /* instagram: two letters, tiny and grey, alone in the bottom right corner of every page. no icon. */
 .ig { position: fixed; right: 24px; bottom: 18px; font-size: 9px; color: var(--muted); z-index: 4; }
@@ -183,6 +187,7 @@ button.send:hover { border-bottom-color: transparent; }
   .sheet { position: static; flex: 1; min-height: 0; padding: 50px 18px 18px 22vw; }
   .sheet h2 { margin-bottom: 18px; }
   .sheet.contact { padding: 24px 18px; }
+  .sheet.contact:not(.account) { padding: 24px 18px 60px; }   /* phones: centred in the space under the menu, clear of "privacy" and "ig" */
   .legal { position: static; flex: 1; min-height: 0; height: auto; padding: 18px 18vw 40px 18px; column-width: 70vw; }
 }
 /* photo dump on a phone's web browser only (a touch screen with no mouse), never on desktop, however narrow the
