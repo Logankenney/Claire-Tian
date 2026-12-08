@@ -7,10 +7,10 @@ const PRINT_URL = "https://sunvqcispixmiapylcuo.supabase.co/functions/v1/print";
 const PRINT_EMAIL = "hello@claire-tian.com";          // the order goes here by email while the function is not live
 
 const NOTES = [
-  'limited edition. 10 prints of each picture, never more.',
-  'the negative is resin produced.',
-  'each original print is hand signed by claire tian.',
-  'a certificate of authenticity is made for each print and attached to its back, removable.',
+  'one of ten. when they are gone, they are gone.',
+  'made from the original negative, resin produced.',
+  'signed by hand, by claire.',
+  'a certificate of authenticity rides on the back. it lifts off, so it can stay with the print.',
 ];
 
 const $ = id => document.getElementById(id);
