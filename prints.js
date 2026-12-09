@@ -7,6 +7,7 @@ const PRINT_URL = "https://sunvqcispixmiapylcuo.supabase.co/functions/v1/print";
 const PRINT_EMAIL = "hello@claire-tian.com";          // the order goes here by email while the function is not live
 
 const NOTES = [
+  'authentic negative preserved in resin available',
   'limited print run of 10',
   'made from the original negative, resin produced.',
   'hand signed by claire tian',
