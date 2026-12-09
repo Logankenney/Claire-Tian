@@ -382,3 +382,114 @@ button[data-cookie-choice] { font: inherit; letter-spacing: inherit; text-transf
   background: none; border: 0; border-bottom: 1px solid var(--muted); padding: 0; cursor: pointer; }
 button[data-cookie-choice]:hover { text-decoration: line-through; }
 button[data-cookie-choice]:disabled { border-bottom: 0; cursor: default; text-decoration: none; }
+
+/* prints (prints.html, print.html, bag.html, order.html; Logan 2026-12-08). limited editions, ten of each picture. */
+.reel.prints { align-items: center; gap: var(--frame-gap); }
+.prints .frame { height: var(--frame-h); width: auto; }
+.prints figure:nth-of-type(n) { margin-bottom: 0; }
+.prints figcaption { justify-content: flex-start; }
+.prints figure.out .frame { opacity: .45; }
+/* the bag: two letters and a number, top right, like "close" on a photo's page */
+.bagl { position: fixed; top: 24px; right: 24px; color: var(--muted); z-index: 4; }
+.bagl:hover, .bagl[aria-current] { color: var(--ink); }
+.bagl[hidden] { display: none; }
+/* one print: the photo in its frame, the choices beside it, the notes and facts beside those. runs sideways if it must */
+.shop { position: fixed; inset: 0 0 0 var(--side); display: flex; align-items: flex-end; justify-content: center; gap: 4vw;
+  padding: 0 6vw 0 0; padding-block: max(22px, calc(50vh - var(--shop-h) / 2)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  --shop-h: min(80vh, (100vw - var(--side) - 64ch - 20vw) * 1.5 + 80px); }
+.shop::-webkit-scrollbar { display: none; }
+.shop[hidden] { display: none; }
+.mount { flex: 0 0 auto; height: var(--shop-h); display: flex; align-items: flex-end; justify-content: center; width: calc(var(--shop-h) * 2 / 3); }
+.mount .frame { height: calc(var(--shop-h) * var(--scale, 1)); width: auto; transition: height .3s ease, box-shadow .3s ease, padding .3s ease; }
+.mount .frame img { filter: none; }
+/* the frame you pick, drawn around the photo: a white mat inside, the moulding outside. no colour but the wood */
+.mount[data-frame="black"] .frame, .mount[data-frame="white"] .frame, .mount[data-frame="oak"] .frame { padding: 7%; background: #faf8f3; overflow: visible; }
+.mount[data-frame="black"] .frame { box-shadow: 0 0 0 9px #111; }
+.mount[data-frame="white"] .frame { box-shadow: 0 0 0 9px #f6f4ee, 0 0 0 10px var(--line); }
+.mount[data-frame="oak"] .frame { box-shadow: 0 0 0 9px #a8916b; }
+.mount .frame.fit::after { content: none; }
+.opts, .about { flex: 0 0 30ch; width: 30ch; display: flex; flex-direction: column; }
+.opts h2 { font: 400 15px/1.4 var(--mono); letter-spacing: .2em; margin: 14px 0 2px; }
+.opts .n, .about .n { color: var(--muted); font-size: 9px; margin: 0; }
+.opts .back { color: var(--muted); font-size: 9px; align-self: flex-start; }
+.opts .back:hover { color: var(--ink); }
+.lab { font-size: 9px; color: var(--muted); margin: 14px 0 2px; }
+.pickl { list-style: none; margin: 0; padding: 0; }
+.pickl button { font: inherit; letter-spacing: inherit; text-transform: lowercase; background: none; border: 0; padding: 2px 0; width: 100%;
+  display: flex; align-items: baseline; color: var(--muted); cursor: pointer; text-align: left; }
+.pickl .nm { flex: 1; display: flex; align-items: baseline; }
+.pickl .nm::after, .sum dt::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted var(--muted); opacity: .7; transform: translateY(-3px); }
+.pickl button:hover .nm { text-decoration: line-through; }
+.pickl button[aria-pressed=true] { color: var(--ink); }
+.pickl button[aria-pressed=true] .nm::before { content: "→ "; white-space: pre; }
+.sum { margin: 14px 0 0; }
+.sum div { display: flex; align-items: baseline; }
+.sum dt { flex: 1; display: flex; color: var(--muted); }
+.sum dd { margin: 0; text-align: right; max-width: 70%; overflow-wrap: anywhere; }
+.opts .send { margin-top: 16px; align-self: flex-start; }
+button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--ink); }
+.opts .status, .about .status { font-size: 9px; }
+.opts .status a.go, .muted-l a.go, #o-what a.go { border-bottom: 1px solid var(--ink); }
+.notes { list-style: none; margin: 0; padding: 0; font-size: 10px; }
+.notes li { padding: 0 0 8px 1.6em; text-indent: -1.6em; }
+.notes li::before { content: "—"; display: inline-block; width: 1.6em; text-indent: 0; color: var(--muted); }
+.facts-s { font-size: 10px; }
+.shop-page .gone { position: fixed; left: calc(var(--side) + 4vw); top: 50%; }
+/* the bag and the order: lines like a receipt, on the booking frames */
+.lines { list-style: none; margin: 12px 0 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.lines::-webkit-scrollbar { display: none; }
+.lines li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+.lines .nm { color: var(--ink); }
+.lines .sub { color: var(--muted); font-size: 9px; }
+.lines .pr { text-align: right; }
+.lines .x { font: inherit; font-size: 9px; letter-spacing: inherit; text-transform: lowercase; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; justify-self: end; }
+.lines .x:hover { color: var(--ink); text-decoration: line-through; }
+.muted-l { color: var(--muted); margin: 12px 0 auto; }
+.card .sum { font-size: 10px; }
+.card.step .tick { margin-top: 12px; font-size: 9px; }
+.card.step .tick a { border-bottom: 1px solid var(--muted); }
+.card.step .tick input { width: auto; flex: none; padding: 0; accent-color: var(--ink); }
+#checkout.off .fields { opacity: .4; pointer-events: none; }
+.ticket .n { margin: 0; }
+#order .sum { margin-top: auto; padding-top: 12px; }
+#o-next { margin: 10px 0; }
+@media (min-width: 721px) {
+  .shop-page .under { display: none; }
+}
+@media (max-width: 1000px) {
+  .shop { justify-content: flex-start; padding-left: 0; --shop-h: min(72vh, 60vw); }
+}
+@media (max-width: 720px) {
+  /* phones: the prints strip like photo dump; a print's page runs sideways in three panels, swipe from photo to choices to notes */
+  .prints figcaption { padding-top: 8px; }
+  .under { display: none; }
+  .bagl { top: 20px; right: 18px; }
+  .shop { position: static; flex: none; height: calc(100svh - 170px); align-items: stretch; justify-content: flex-start; gap: 8vw;
+    padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding: 0 18px; --shop-h: min(calc(100svh - 230px), 120vw); }
+  .shop > * { scroll-snap-align: start; }
+  .mount { width: calc(100vw - 36px); height: auto; align-items: center; }
+  .mount .frame { height: calc(min(calc(100svh - 230px), 120vw) * (0.55 + 0.45 * var(--scale, 1))); }
+  .opts, .about { flex: 0 0 calc(100vw - 36px); width: calc(100vw - 36px); justify-content: center; }
+  .shop-page .gone { position: static; padding: 40px 18px; }
+  .booking:has(#bag), .booking:has(#order) { height: calc(min(62svh, 150vw) + 16px); scroll-snap-type: x mandatory; padding: 0 18px; gap: 18px; }
+  .booking:has(#bag) .card, .booking:has(#order) .card { --ch: min(62svh, 150vw); width: calc(100vw - 36px); scroll-snap-align: center; }
+  .booking:has(#order) { justify-content: center; padding: 0 18px; }
+}
+@media (max-width: 720px) and (hover: none) and (pointer: coarse) {
+  .prints .reel, .reel.prints { gap: 18px; padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding: 0 18px; }
+  .reel.prints figure { scroll-snap-align: center; }
+  .reel.prints .frame { width: calc(100vw - 36px); height: calc(100svh - 185px); max-height: calc((100vw - 36px) * 19.5 / 9); }
+}
+@media print { .no-print { display: none !important; } }
+/* the originals countdown: one quiet line, bottom right, beside "ig", on the prints pages only */
+.orig { position: fixed; right: 52px; bottom: 18px; font-size: 9px; color: var(--muted); opacity: .7; z-index: 4; pointer-events: none; }
+.prints figcaption { opacity: .8; }
+.lines .left { grid-column: 1 / -1; opacity: .8; }
+@media (max-width: 720px) { .orig { right: 44px; bottom: 14px; } }
+.trio { display: grid; grid-template-columns: 1fr 5ch 7ch; gap: 10px; }
+.card.step select { font: inherit; letter-spacing: inherit; text-transform: lowercase; color: var(--ink); background: transparent; border: 0;
+  border-bottom: 1px solid var(--line); border-radius: 0; padding: 5px 0; width: 100%; appearance: none; cursor: pointer; }
+.card.step select:focus { outline: 0; border-bottom-color: var(--ink); }
+#o-sum a.go { border-bottom: 1px solid var(--ink); }
+.pickl.extra button[aria-pressed=true] .nm::before { content: "+ "; }
+.pickl[hidden], .lab[hidden] { display: none; }

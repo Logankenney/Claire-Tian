@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="robots" content="noindex">
+<title>bag · claire tian</title>
+<meta name="description" content="your bag of limited edition prints by claire tian.">
+<link rel="canonical" href="https://www.claire-tian.com/bag.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="claire tian">
+<meta property="og:title" content="bag · claire tian">
+<meta property="og:description" content="your bag of limited edition prints by claire tian.">
+<meta property="og:url" content="https://www.claire-tian.com/bag.html">
+<meta property="og:image" content="https://www.claire-tian.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="three film photographs by claire tian">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="bag · claire tian">
+<meta name="twitter:description" content="your bag of limited edition prints by claire tian.">
+<meta name="twitter:image" content="https://www.claire-tian.com/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=51">
+</head>
+<body class="dump">
+  <aside class="side">
+    <h1 class="name"><a href="./">claire tian</a></h1>
+    <nav aria-label="Main">
+      <a href="recent.html">photo dump</a>
+      <a href="prints.html">prints</a>
+      <a href="book.html">bookings</a>
+      <a href="contact.html">contact</a>
+    </nav>
+    <div class="foot">© <span id="yr"></span> claire tian.<br>all rights reserved.<br><a class="pv" href="privacy.html">privacy</a> <a class="pv acct" href="account.html">join</a></div>
+  </aside>
+  <a class="ig" href="https://www.instagram.com/maisonsumika/" target="_blank" rel="noopener" aria-label="claire tian on instagram">ig</a>
+  <a class="bagl" id="bagl" href="bag.html" aria-current="page" hidden>bag</a>
+
+  <main class="booking" aria-label="your bag">
+    <section class="card" id="bag" aria-labelledby="b-h">
+      <span class="n" id="b-h">your bag</span>
+      <ul class="lines" id="b-list"></ul>
+      <p class="muted-l" id="b-empty" hidden>nothing in it. <a class="go" href="prints.html">see the prints</a></p>
+      <dl class="sum" id="b-sum"></dl>
+    </section>
+    <section class="card step" aria-label="check out">
+      <form id="checkout" novalidate>
+        <span class="n">check out</span>
+        <div class="fields">
+          <label for="c-name">name</label><input id="c-name" name="name" autocomplete="name" spellcheck="false">
+          <label for="c-email">email</label><input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
+          <label for="c-street">ship to</label><input id="c-street" name="street" placeholder="street and number" autocomplete="address-line1" spellcheck="false">
+          <div class="trio">
+            <input name="city" aria-label="city" placeholder="city" autocomplete="address-level2" spellcheck="false">
+            <input name="state" aria-label="state" placeholder="state" autocomplete="address-level1" spellcheck="false">
+            <input name="zip" aria-label="zip" placeholder="zip" autocomplete="postal-code" spellcheck="false">
+          </div>
+          <label for="c-country">country</label>
+          <select id="c-country" name="country" autocomplete="country">
+            <option value="US">united states</option><option value="CA">canada</option><option value="GB">united kingdom</option>
+            <option value="FR">france</option><option value="DE">germany</option><option value="IT">italy</option><option value="ES">spain</option>
+            <option value="PT">portugal</option><option value="NL">netherlands</option><option value="CZ">czechia</option>
+            <option value="JP">japan</option><option value="AU">australia</option><option value="">somewhere else</option>
+          </select>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="tick"><input name="agree" type="checkbox"><span>i understand each print is one of a numbered edition of 10, made to order (<a href="legal.html">terms</a>)</span></label>
+        </div>
+        <div>
+          <p class="n" id="b-how"></p>
+          <div class="row-go"><button type="submit" class="go-on" id="b-send">pay</button></div>
+          <p class="status" id="b-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+<script src="site.js?v=23"></script>
+<script src="auth.js?v=1"></script>
+<script src="stats.js?v=5" defer></script>
+<script src="prints.js?v=11"></script>
+</body>
+</html>

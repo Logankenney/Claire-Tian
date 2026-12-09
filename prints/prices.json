@@ -1,0 +1,76 @@
+{
+ "edition": 10,
+ "currency": "usd",
+ "sizes": [
+  {
+   "id": "8x12",
+   "name": "8 × 12 in",
+   "cents": 25000
+  },
+  {
+   "id": "12x18",
+   "name": "12 × 18 in",
+   "cents": 45000
+  },
+  {
+   "id": "16x24",
+   "name": "16 × 24 in",
+   "cents": 75000
+  },
+  {
+   "id": "20x30",
+   "name": "20 × 30 in",
+   "cents": 110000
+  }
+ ],
+ "frames": [
+  {
+   "id": "none",
+   "name": "no frame",
+   "cents": 0
+  },
+  {
+   "id": "black",
+   "name": "black wood",
+   "cents": {
+    "8x12": 12000,
+    "12x18": 18000,
+    "16x24": 26000,
+    "20x30": 34000
+   }
+  },
+  {
+   "id": "white",
+   "name": "white wood",
+   "cents": {
+    "8x12": 12000,
+    "12x18": 18000,
+    "16x24": 26000,
+    "20x30": 34000
+   }
+  },
+  {
+   "id": "oak",
+   "name": "natural oak",
+   "cents": {
+    "8x12": 15000,
+    "12x18": 22000,
+    "16x24": 30000,
+    "20x30": 40000
+   }
+  }
+ ],
+ "shipping_cents": 3500,
+ "leave_out": [
+  "2026-10-10-caymans-wedding"
+ ],
+ "estimate": true,
+ "extras": [
+  {
+   "id": "resin",
+   "name": "resin negative",
+   "cents": 25000,
+   "firm": true
+  }
+ ]
+}
