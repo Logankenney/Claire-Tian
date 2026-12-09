@@ -99,8 +99,8 @@ const setPhoto = (img, name, info, sizes) => {
 };
 const figure = (name, link, info) => {
   const f = document.createElement('figure'); f.dataset.name = name;
-  // on photo dump the frame is a link: a click opens that photo's own page, with its date, location, camera and film.
-  // on home it is not: the photos there are only looked at
+  // the frame is a link on home and photo dump (Logan, 2026-12-09: home photos open their page too): a click opens
+  // that photo's own page, with its date, location, camera and film
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
   if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
   const img = new Image(); img.alt = describe(name); img.loading = 'lazy'; img.decoding = 'async';
@@ -110,12 +110,12 @@ const figure = (name, link, info) => {
   return f;
 };
 
-// home: three frames, still, drawn from the photos folder in a new random order on every page load.
+// home: three frames, still, each a link to its photo's page, drawn from the photos folder in a new random order on every page load.
 if (reel) (async () => {
   const [names, info] = await Promise.all([photoList(), photoSizes()]);
   if (names.length) {
     reel.querySelectorAll('figure').forEach(f => f.remove());
-    names.forEach(name => reel.append(figure(name, false, info[name])));
+    names.forEach(name => reel.append(figure(name, true, info[name])));
   }
   let figs = [...reel.querySelectorAll('figure')];
   for (let i = figs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [figs[i], figs[k]] = [figs[k], figs[i]]; }
