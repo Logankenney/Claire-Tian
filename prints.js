@@ -16,7 +16,7 @@ const NOTES = [
 
 const $ = id => document.getElementById(id);
 let EST = false;   // prices.json "estimate": true shows every price with a ~ and sends orders as requests, not to stripe
-const money = c => c == null ? 'tbd' : (EST ? '~' : '') + '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const money = (c, firm) => c == null ? 'tbd' : (EST && !firm ? '~' : '') + '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 let pricesP, takenP;
 const prices = () => pricesP || (pricesP = fetch('prints/prices.json', { cache: 'no-cache' }).then(r => r.json()).then(p => { EST = !!p.estimate; return p; }));
 // a frame's price can be one number, or one per size: { "<size id>": cents }
@@ -57,8 +57,12 @@ async function printable() {
 const lineCents = (p, it) => {
   const s = p.sizes.find(x => x.id === it.size), f = p.frames.find(x => x.id === it.frame);
   const fc = frameCents(f, it.size);
-  return s && f && s.cents != null && fc != null ? s.cents + fc : null;
+  if (!(s && f && s.cents != null && fc != null)) return null;
+  // add-ons (prices.json "extras", e.g. the resin negative, $250)
+  return (it.extras || []).reduce((sum, id) => { const x = (p.extras || []).find(e => e.id === id); return sum == null || !x || x.cents == null ? null : sum + x.cents; }, s.cents + fc);
 };
+// "16 × 24 in · black wood · resin negative"
+const spec = (p, it) => [nameOf(p, 'sizes', it.size), nameOf(p, 'frames', it.frame)].concat((it.extras || []).map(id => nameOf(p, 'extras', id))).join(' · ');
 const nameOf = (p, kind, id) => ((p[kind] || []).find(x => x.id === id) || { name: id }).name;
 const leftOf = (p, t, photo) => Math.max(0, (p.edition || 10) - (Number(t[photo]) || 0));
 const rows = (dl, pairs) => { dl.innerHTML = ''; pairs.forEach(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.append(d); }); };
@@ -113,7 +117,7 @@ if (shop) (async () => {
   rows($('p-facts'), ['date', 'location', 'camera', 'film'].map(k => [k, String(facts[k] || '').trim() || '—']));
   const notes = $('p-notes'); NOTES.forEach(n => { const li = document.createElement('li'); li.textContent = n; notes.append(li); });
 
-  const pick = { size: p.sizes[0].id, frame: p.frames[0].id };
+  const pick = { size: p.sizes[0].id, frame: p.frames[0].id, extras: [] };
   const mount = $('p-mount');
   const choose = (kind, list) => {
     const ul = $('p-' + kind);
@@ -129,6 +133,16 @@ if (shop) (async () => {
     });
   };
   choose('size', p.sizes); choose('frame', p.frames);
+  // add-ons: each one on or off
+  const xl = $('p-extra');
+  (p.extras || []).forEach(o => {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id; b.setAttribute('aria-pressed', 'false');
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = o.name;
+    const c = document.createElement('span'); c.className = 'pr'; c.textContent = '+ ' + money(o.cents, o.firm);
+    b.append(n, c); li.append(b); xl.append(li);
+    b.addEventListener('click', () => { const on = !pick.extras.includes(o.id); pick.extras = on ? pick.extras.concat(o.id) : pick.extras.filter(x => x !== o.id); b.setAttribute('aria-pressed', String(on)); draw(); });
+  });
+  xl.hidden = $('l-extra').hidden = !(p.extras || []).length;
   const add = $('p-add'), say = $('p-say');
   const draw = () => {
     const inBag = bag.get().filter(x => x.photo === name).length;
@@ -145,7 +159,7 @@ if (shop) (async () => {
     add.textContent = !left ? 'sold out' : left - inBag <= 0 ? 'all left are in your bag' : 'add to bag';
   };
   add.addEventListener('click', () => {
-    const b = bag.get(); b.push({ photo: name, size: pick.size, frame: pick.frame }); bag.set(b);
+    const b = bag.get(); b.push({ photo: name, size: pick.size, frame: pick.frame, extras: pick.extras.slice() }); bag.set(b);
     say.innerHTML = ''; say.append('in your bag. '); const a = document.createElement('a'); a.href = 'bag.html'; a.className = 'go'; a.textContent = 'check out'; say.append(a);
     draw();
   });
@@ -159,7 +173,7 @@ if (bagEl) (async () => {
   // drop anything no longer on sale, and anything over what is left of its edition
   const fix = () => {
     const seen = {};
-    const b = bag.get().filter(it => ok.includes(it.photo) && p.sizes.some(s => s.id === it.size) && p.frames.some(f => f.id === it.frame)
+    const b = bag.get().filter(it => ok.includes(it.photo) && p.sizes.some(s => s.id === it.size) && p.frames.some(f => f.id === it.frame) && (it.extras || []).every(id => (p.extras || []).some(e => e.id === id))
       && (seen[it.photo] = (seen[it.photo] || 0) + 1) <= leftOf(p, t, it.photo));
     bag.set(b); return b;
   };
@@ -170,7 +184,7 @@ if (bagEl) (async () => {
     b.forEach((it, i) => {
       const li = document.createElement('li');
       const a = document.createElement('a'); a.href = 'print.html?p=' + encodeURIComponent(it.photo); a.className = 'nm'; a.textContent = describe(it.photo);
-      const d = document.createElement('span'); d.className = 'sub'; d.textContent = nameOf(p, 'sizes', it.size) + ' · ' + nameOf(p, 'frames', it.frame);
+      const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
       const left = leftOf(p, t, it.photo);
       const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' / ' + p.edition;
       const c = document.createElement('span'); c.className = 'pr'; c.textContent = money(lineCents(p, it));
@@ -221,7 +235,7 @@ if (bagEl) (async () => {
     } catch (er) {
       // the function is not live: the order goes by email instead, from the visitor's own email app
       const ref = 'pr-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), x => '23456789abcdefghjkmnpqrstuvwxyz'[x % 31]).join('');
-      const body = ['ref: ' + ref, ''].concat(b.map(it => describe(it.photo) + ' (' + it.photo + ') · ' + nameOf(p, 'sizes', it.size) + ' · ' + nameOf(p, 'frames', it.frame) + ' · ' + money(lineCents(p, it))),
+      const body = ['ref: ' + ref, ''].concat(b.map(it => describe(it.photo) + ' (' + it.photo + ') · ' + spec(p, it) + ' · ' + money(lineCents(p, it))),
         ['', 'name: ' + order.name, 'email: ' + order.email, 'ship to: ' + order.address + ', ' + order.country]).join('\n');
       keep(ref, null); bag.set([]);
       location.href = 'mailto:' + PRINT_EMAIL + '?subject=' + encodeURIComponent('prints order ' + ref) + '&body=' + encodeURIComponent(body);
@@ -251,7 +265,7 @@ if (orderEl) (async () => {
     const li = document.createElement('li');
     const a = document.createElement('span'); a.className = 'nm'; a.textContent = describe(it.photo);
     const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' / ' + p.edition : '— / ' + p.edition;
-    const d = document.createElement('span'); d.className = 'sub'; d.textContent = nameOf(p, 'sizes', it.size) + ' · ' + nameOf(p, 'frames', it.frame);
+    const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
     li.append(a, e, d); ul.append(li);
   });
   const total = live ? live.total_cents : o.total_cents;

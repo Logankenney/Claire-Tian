@@ -491,3 +491,5 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
   border-bottom: 1px solid var(--line); border-radius: 0; padding: 5px 0; width: 100%; appearance: none; cursor: pointer; }
 .card.step select:focus { outline: 0; border-bottom-color: var(--ink); }
 #o-sum a.go { border-bottom: 1px solid var(--ink); }
+.pickl.extra button[aria-pressed=true] .nm::before { content: "+ "; }
+.pickl[hidden], .lab[hidden] { display: none; }

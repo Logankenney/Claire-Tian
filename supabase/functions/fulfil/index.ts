@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   const order = async (ref: string) => {
     const { data: o } = await db.from("print_orders").select("*").eq("ref", String(ref || "").toLowerCase()).maybeSingle();
     if (!o) return null;
-    const { data: items } = await db.from("print_items").select("photo, edition, size, frame, cert_no").eq("order_id", o.id).eq("live", true).order("cert_no");
+    const { data: items } = await db.from("print_items").select("photo, edition, size, frame, extras, cert_no").eq("order_id", o.id).eq("live", true).order("cert_no");
     return { ...o, items: items ?? [] };
   };
   const set = (id: string, patch: Record<string, unknown>) => db.from("print_orders").update(patch).eq("id", id);
@@ -120,10 +120,10 @@ Deno.serve(async (req) => {
         // the job: one line per print. the lab prints from the original negative (resin produced) and frames it;
         // claire signs each print and fixes its certificate when it comes back.
         const job = { ref: o.ref, items: o.items.map((i: any) => ({ photo: i.photo, scan: SITE + "/photos/" + encodeURIComponent(i.photo), negative: describe(i.photo),
-          edition: i.edition + "/10", size: i.size, frame: i.frame, certificate: cert(i) })), note: "made from the original negative, resin produced. leave the back clear for the certificate." };
+          edition: i.edition + "/10", size: i.size, frame: i.frame, extras: i.extras ?? [], certificate: cert(i) })), note: "made from the original negative, resin produced. leave the back clear for the certificate." };
         let sent = false;
         if (env("LAB_WEBHOOK_URL")) { const r = await fetch(env("LAB_WEBHOOK_URL"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(job) }); sent = r.ok; }
-        const lines = job.items.map((i: any) => `${i.negative} · ${i.edition} · ${i.size} · ${i.frame}`);
+        const lines = job.items.map((i: any) => `${i.negative} · ${i.edition} · ${i.size} · ${i.frame}` + (i.extras.length ? " · + " + i.extras.join(", ") : ""));
         if (env("LAB_EMAIL")) sent = (await mail(env("LAB_EMAIL"), `print job ${o.ref} (${o.items.length})`, lines.join("\n") + "\n\n" + job.note,
           `<div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7">${lines.map((l: string) => `<div>${esc(l)}</div>`).join("")}<p>${esc(job.note)}</p></div>`, env("BOOKING_NOTIFY_TO"))) || sent;
         if (!sent) return json(503, { error: "no lab set up (LAB_EMAIL or LAB_WEBHOOK_URL)", job });

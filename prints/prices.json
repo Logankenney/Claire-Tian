@@ -64,5 +64,13 @@
  "leave_out": [
   "2026-10-10-caymans-wedding"
  ],
- "estimate": true
+ "estimate": true,
+ "extras": [
+  {
+   "id": "resin",
+   "name": "resin negative",
+   "cents": 25000,
+   "firm": true
+  }
+ ]
 }

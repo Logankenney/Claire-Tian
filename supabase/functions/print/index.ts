@@ -35,7 +35,7 @@ const setOf = (n: string) => n.replace(/\.[^.]+$/, "").replace(/[-_]\d+$/, "");
 const money = (c: number | null) => c == null ? "tbd" : "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
 
 type Opt = { id: string; name: string; cents: number | null | Record<string, number> };
-type Prices = { estimate?: boolean; edition: number; currency: string; sizes: Opt[]; frames: Opt[]; shipping_cents: number | null; leave_out: string[] };
+type Prices = { estimate?: boolean; extras?: Opt[]; edition: number; currency: string; sizes: Opt[]; frames: Opt[]; shipping_cents: number | null; leave_out: string[] };
 const site = async (path: string) => { const r = await fetch(SITE + "/" + path, { headers: { "cache-control": "no-cache" } }); if (!r.ok) throw new Error(path + " " + r.status); return r.json(); };
 
 // the prints on sale: the same rule as printable() in prints.js
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     if (!/^pr-[a-z0-9]{5}$/.test(ref)) return out(400, { error: "no such order" });
     const { data: o } = await db.from("print_orders").select("id, status, total_cents, carrier, tracking_no, tracking_url").eq("ref", ref).maybeSingle();
     if (!o) return out(404, { error: "no such order" });
-    const { data: items } = await db.from("print_items").select("photo, edition, size, frame, cents").eq("order_id", o.id).order("cert_no");
+    const { data: items } = await db.from("print_items").select("photo, edition, size, frame, extras, cents").eq("order_id", o.id).order("cert_no");
     return out(200, { status: o.status, total_cents: o.total_cents, carrier: o.carrier, tracking_no: o.tracking_no, tracking_url: o.tracking_url, items });
   }
   if (req.method !== "POST") return out(405, { error: "get or post" });
@@ -99,7 +99,12 @@ Deno.serve(async (req) => {
     const photo = clip(it.photo, 120), s = p.sizes.find((x) => x.id === it.size), f = p.frames.find((x) => x.id === it.frame);
     if (!sale.has(photo) || !s || !f) return out(400, { error: "something in the bag is not for sale. take it out and try again." });
     const fc = f.cents == null ? null : typeof f.cents === "object" ? (f.cents[s.id] ?? null) : f.cents;
-    items.push({ photo, size: s.id, frame: f.id, cents: typeof s.cents === "number" && fc != null ? s.cents + fc : null });
+    // add-ons (prices.json "extras"), e.g. the resin negative
+    const ex = [...new Set((Array.isArray(it.extras) ? it.extras : []).map((x) => clip(x, 20)))];
+    const xs = ex.map((id) => (p.extras || []).find((e) => e.id === id));
+    if (xs.some((x) => !x)) return out(400, { error: "something in the bag is not for sale. take it out and try again." });
+    const xc = xs.reduce((sum: number | null, x) => sum == null || typeof x!.cents !== "number" ? null : sum + (x!.cents as number), 0);
+    items.push({ photo, size: s.id, frame: f.id, extras: ex, cents: typeof s.cents === "number" && fc != null && xc != null ? s.cents + fc + xc : null });
   }
 
   // no more than 3 orders a day from one email
@@ -120,7 +125,8 @@ Deno.serve(async (req) => {
     if (m) return out(409, { error: describe(m[1]) + " just sold out. take it out of the bag." });
     console.error(error); return out(500, { error: "it did not save. try again, or write to hello@claire-tian.com." });
   }
-  const got = claim.items as { photo: string; edition: number; size: string; frame: string; cents: number | null; cert_no: string }[];
+  const got = claim.items as { photo: string; edition: number; size: string; frame: string; extras: string[]; cents: number | null; cert_no: string }[];
+  const addOns = (i: { extras: string[] }) => (i.extras || []).map((id) => nm(p.extras || [], id)).map((n) => " · " + n).join("");
   const nm = (list: Opt[], id: string) => (list.find((x) => x.id === id) || { name: id }).name;
 
   // stripe checkout: one line per print, plus shipping. the order ref rides along so stripe-paid can mark it paid
@@ -132,7 +138,7 @@ Deno.serve(async (req) => {
         mode: "payment", client_reference_id: ref, customer_email: email,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         line_items: got.map((i) => ({ quantity: 1, price_data: { currency: p.currency, unit_amount: i.cents!,
-          product_data: { name: describe(i.photo) + ", print " + i.edition + " of " + p.edition, description: nm(p.sizes, i.size) + " · " + nm(p.frames, i.frame) + " · hand signed, with certificate of authenticity" } } }))
+          product_data: { name: describe(i.photo) + ", print " + i.edition + " of " + p.edition, description: nm(p.sizes, i.size) + " · " + nm(p.frames, i.frame) + addOns(i) + " · hand signed, with certificate of authenticity" } } }))
           .concat(p.shipping_cents ? [{ quantity: 1, price_data: { currency: p.currency, unit_amount: p.shipping_cents, product_data: { name: "shipping", description: "tracked" } } }] : []),
         success_url: SITE + "/order.html?ref=" + ref, cancel_url: SITE + "/bag.html",
         metadata: { kind: "prints", ref },
@@ -152,7 +158,7 @@ Deno.serve(async (req) => {
     const cert = (i: typeof got[number]) => SITE + "/certificate.html?" + new URLSearchParams({ c: i.cert_no, p: i.photo, e: String(i.edition), of: String(p.edition), s: i.size, f: i.frame, d: day });
     const head: [string, string][] = [["ref", ref], ["name", name], ["email", email], ["ship to", address + ", " + country], ["total", total != null ? money(total) : p.estimate ? "estimate only, send the final price" : "tbd"],
       ["pay", url ? "stripe checkout, waiting (30 min)" : "not paid yet: send them a payment link"]];
-    const lines = got.map((i) => `${describe(i.photo)} · ${i.edition}/${p.edition} · ${nm(p.sizes, i.size)} · ${nm(p.frames, i.frame)} · ${money(i.cents)}`);
+    const lines = got.map((i) => `${describe(i.photo)} · ${i.edition}/${p.edition} · ${nm(p.sizes, i.size)} · ${nm(p.frames, i.frame)}${addOns(i)} · ${money(i.cents)}`);
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: "Bearer " + rk, "content-type": "application/json" },
       body: JSON.stringify({
@@ -169,5 +175,5 @@ Deno.serve(async (req) => {
     else console.error("resend", r.status, await r.text());
   }
 
-  return out(200, { ref, url, total_cents: total, items: got.map(({ photo, edition, size, frame, cents }) => ({ photo, edition, size, frame, cents })) });
+  return out(200, { ref, url, total_cents: total, items: got.map(({ photo, edition, size, frame, extras, cents }) => ({ photo, edition, size, frame, extras, cents })) });
 });

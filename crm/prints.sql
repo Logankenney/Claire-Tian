@@ -47,6 +47,7 @@ create table if not exists public.print_items (
   edition int not null check (edition between 1 and 10),
   size text not null,
   frame text not null,
+  extras jsonb not null default '[]'::jsonb,                    -- add-ons, e.g. ["resin"] (the resin negative)
   cents int,
   cert_no text not null unique,                                  -- printed on the certificate of authenticity
   live boolean not null default true                             -- false once its order is cancelled or expired
@@ -89,9 +90,9 @@ begin
     select min(e) into n from generate_series(1, 10) e
       where not exists (select 1 from print_items i where i.photo = it->>'photo' and i.edition = e and i.live);
     if n is null then raise exception 'sold out: %', it->>'photo' using errcode = 'P0001'; end if;
-    insert into print_items(order_id, photo, edition, size, frame, cents, cert_no)
-      values (o.id, it->>'photo', n, it->>'size', it->>'frame', (it->>'cents')::int, upper(p_ref) || '-' || k);
-    out := out || jsonb_build_object('photo', it->>'photo', 'edition', n, 'size', it->>'size', 'frame', it->>'frame',
+    insert into print_items(order_id, photo, edition, size, frame, extras, cents, cert_no)
+      values (o.id, it->>'photo', n, it->>'size', it->>'frame', coalesce(it->'extras', '[]'::jsonb), (it->>'cents')::int, upper(p_ref) || '-' || k);
+    out := out || jsonb_build_object('photo', it->>'photo', 'edition', n, 'size', it->>'size', 'frame', it->>'frame', 'extras', coalesce(it->'extras', '[]'::jsonb),
       'cents', (it->>'cents')::int, 'cert_no', upper(p_ref) || '-' || k);
   end loop;
   return jsonb_build_object('id', o.id, 'items', out);
