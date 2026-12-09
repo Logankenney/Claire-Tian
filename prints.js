@@ -148,12 +148,11 @@ if (shop) (async () => {
     const left = leftOf(p, t, name);
     $('p-left').textContent = left ? 'originals available ' + left + ' / ' + p.edition : 'originals gone';
     $('p-total').textContent = money(lineCents(p, pick));
-    // the preview: the frame colour around the photo, and the photo larger for a larger size
+    // the preview: the frame colour around the photo
     mount.dataset.frame = pick.frame;
     // what each frame adds at the chosen size
     $('p-frame').querySelectorAll('button').forEach(b => { const c = frameCents(p.frames.find(f => f.id === b.dataset.id), pick.size); b.querySelector('.pr').textContent = c === 0 ? '—' : c == null ? 'tbd' : '+ ' + money(c); });
-    const k = p.sizes.findIndex(s => s.id === pick.size);
-    mount.style.setProperty('--scale', String(0.64 + 0.36 * (k / Math.max(1, p.sizes.length - 1))));
+    // the photo stays at its largest whatever size is picked (Logan, 2026-12-09); only the frame shows
     add.disabled = left - inBag <= 0;
     add.textContent = !left ? 'sold out' : left - inBag <= 0 ? 'all left are in your bag' : 'add to bag';
   };
