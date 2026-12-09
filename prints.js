@@ -9,7 +9,7 @@ const PRINT_EMAIL = "hello@claire-tian.com";          // the order goes here by 
 const NOTES = [
   'limited print run of 10',
   'hand signed by claire tian',
-  'Signed Certificate of Authenticity will be Issued',
+  'Signed Certificate of Authenticity',
   'authentic negative preserved in resin available',
 ];
 
