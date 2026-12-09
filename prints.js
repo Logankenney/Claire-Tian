@@ -10,7 +10,7 @@ const NOTES = [
   'one of ten. when they are gone, they are gone.',
   'made from the original negative, resin produced.',
   'signed by hand, by claire.',
-  'a certificate of authenticity rides on the back. it lifts off, so it can stay with the print.',
+  'Signed Certificate of Authenticity will be Issued',
 ];
 
 const $ = id => document.getElementById(id);
