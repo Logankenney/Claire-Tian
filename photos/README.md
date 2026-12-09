@@ -13,7 +13,7 @@ does not show. To redo every copy from the originals, run `python3 tools/photos.
 - **home** picks three from this folder in a new random order every time the page loads, and does not scroll.
 - **home** and **photo dump** show photos the same way: same size and shape, same gap, same black and white, and no caption under them.
 - Photos show in black and white. With the mouse over one, it fades to its original colour and fades back when the mouse leaves, so keep the colour in the files you add.
-- **photo dump** shows the ten newest, judged by file name. Name files so newer ones sort later, for example `2026-11-03-subway.jpg`.
+- **photo dump** shows the twenty newest, judged by file name. Name files so newer ones sort later, for example `2026-11-03-subway.jpg`.
 - The file name, without the date and extension, is used as the photo's description for screen readers.
 
 Until this folder has photos, the pages show grey stand-in frames.
