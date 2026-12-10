@@ -53,6 +53,9 @@ async function printable() {
     return !/digital/.test(String(f.film || '') + ' ' + String(f.camera || ''));
   });
 }
+// the prints page (Logan, 2026-12-10): when prices.json has a "show" list, prints.html shows only those, in that
+// order, and the countdown counts only them. the others keep their own print.html page. no list: every print shows.
+const shown = (p, names) => Array.isArray(p.show) ? p.show.filter(n => names.includes(n)) : names;
 const lineCents = (p, it) => {
   const s = p.sizes.find(x => x.id === it.size), f = p.frames.find(x => x.id === it.frame);
   const fc = frameCents(f, it.size);
@@ -74,7 +77,8 @@ bagLink();
   if (!document.querySelector('.wall.prints, #shop, #bag, #order')) return;
   const el = document.createElement('span'); el.className = 'orig'; el.setAttribute('aria-live', 'polite');
   document.body.append(el);
-  const [names, p, t] = await Promise.all([printable(), prices(), taken()]);
+  const [all_, p, t] = await Promise.all([printable(), prices(), taken()]);
+  const names = shown(p, all_);
   if (!names.length) return el.remove();
   const all = names.length * p.edition, left = names.reduce((s, n) => s + leftOf(p, t, n), 0);
   el.textContent = 'originals available ' + left.toLocaleString('en-US') + ' of ' + all.toLocaleString('en-US');
@@ -85,10 +89,11 @@ bagLink();
 const WALL_SIZES = '(max-width: 720px) calc(50vw - 24px), calc((100vw - 290px) / 5)';
 const wall = document.querySelector('.wall.prints');
 if (wall) (async () => {
-  const [names, info, who, p, t] = await Promise.all([printable(), photoSizes(), peopleIn(), prices(), taken()]);
+  const [all_, info, who, p, t] = await Promise.all([printable(), photoSizes(), peopleIn(), prices(), taken()]);
+  const names = shown(p, all_);
   if (!names.length) return;
   wall.querySelectorAll('figure').forEach(f => f.remove());
-  apart(names.slice().reverse(), who).forEach(name => {
+  (Array.isArray(p.show) ? names : apart(names.slice().reverse(), who)).forEach(name => {
     const left = leftOf(p, t, name);
     const f = figure(name, true, info[name]);
     const a = f.querySelector('a.frame');
