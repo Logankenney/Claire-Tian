@@ -20,6 +20,9 @@ an unset price is sent as a request (claire answers with a payment link) instead
 - `estimate`: true while the prices are estimates (2026-12-08). every price shows with a ~ and every order goes in as a
   request; nothing is charged. set it to false once Logan confirms the prices, and checkout goes to stripe.
 - `shipping_cents`: once per order.
+- `show`: the prints `prints.html` shows, in this order (Logan, 2026-12-10). the countdown (bottom right, on every prints page) always
+  counts only the prints this page shows: each one's edition (10 unless noted otherwise) added up, and how many are left. a print
+  left off still has its own `print.html?p=<file>` page. take the list out to show every print again.
 - `leave_out`: sets (file name without its number) or single files that are never sold as prints.
 - only film photos are prints: a photo whose film or camera is "digital" in `photos/details.json` is left out,
   and so is every copy listed in `photos/same.json`.
