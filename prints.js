@@ -71,7 +71,7 @@ bagLink();
 // the countdown (Logan, 2026-12-08): every prints page carries one quiet line, bottom right beside "ig":
 // how many originals are left across every picture, out of how many there ever will be
 (async () => {
-  if (!document.querySelector('.reel.prints, #shop, #bag, #order')) return;
+  if (!document.querySelector('.wall.prints, #shop, #bag, #order')) return;
   const el = document.createElement('span'); el.className = 'orig'; el.setAttribute('aria-live', 'polite');
   document.body.append(el);
   const [names, p, t] = await Promise.all([printable(), prices(), taken()]);
@@ -81,7 +81,9 @@ bagLink();
 })();
 
 // ---- prints.html: every print, newest first, with how many are left ----------------------------------------------
-const wall = document.querySelector('.reel.prints');
+// (Logan, 2026-12-10): in full colour, five to a row, every print going down the page; a click opens that print's page
+const WALL_SIZES = '(max-width: 720px) calc(50vw - 24px), calc((100vw - 290px) / 5)';
+const wall = document.querySelector('.wall.prints');
 if (wall) (async () => {
   const [names, info, who, p, t] = await Promise.all([printable(), photoSizes(), peopleIn(), prices(), taken()]);
   if (!names.length) return;
@@ -90,6 +92,7 @@ if (wall) (async () => {
     const left = leftOf(p, t, name);
     const f = figure(name, true, info[name]);
     const a = f.querySelector('a.frame');
+    f.querySelector('img').sizes = WALL_SIZES;
     a.href = 'print.html?p=' + encodeURIComponent(name);
     a.setAttribute('aria-label', describe(name) + ', print, ' + (left ? left + ' of ' + p.edition + ' left' : 'sold out'));
     if (!left) f.classList.add('out');
