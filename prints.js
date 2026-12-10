@@ -66,7 +66,9 @@ const lineCents = (p, it) => {
 // "16 × 24 in · black wood · resin negative"
 const spec = (p, it) => [nameOf(p, 'sizes', it.size), nameOf(p, 'frames', it.frame)].concat((it.extras || []).map(id => nameOf(p, 'extras', id))).join(' · ');
 const nameOf = (p, kind, id) => ((p[kind] || []).find(x => x.id === id) || { name: id }).name;
-const leftOf = (p, t, photo) => Math.max(0, (p.edition || 10) - (Number(t[photo]) || 0));
+// every print is an edition of 10 unless prices.json "edition" says otherwise (Logan, 2026-12-10)
+const maxOf = p => Number(p.edition) || 10;
+const leftOf = (p, t, photo) => Math.max(0, maxOf(p) - (Number(t[photo]) || 0));
 const rows = (dl, pairs) => { dl.innerHTML = ''; pairs.forEach(([k, v]) => { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.append(d); }); };
 
 bagLink();
@@ -80,7 +82,8 @@ bagLink();
   const [all_, p, t] = await Promise.all([printable(), prices(), taken()]);
   const names = shown(p, all_);
   if (!names.length) return el.remove();
-  const all = names.length * p.edition, left = names.reduce((s, n) => s + leftOf(p, t, n), 0);
+  // the total is only the prints the prints page shows (Logan, 2026-12-10): their editions added up, and what is left of them
+  const all = names.reduce(s => s + maxOf(p), 0), left = names.reduce((s, n) => s + leftOf(p, t, n), 0);
   el.textContent = 'originals available ' + left.toLocaleString('en-US') + ' of ' + all.toLocaleString('en-US');
 })();
 
@@ -99,9 +102,9 @@ if (wall) (async () => {
     const a = f.querySelector('a.frame');
     f.querySelector('img').sizes = WALL_SIZES;
     a.href = 'print.html?p=' + encodeURIComponent(name);
-    a.setAttribute('aria-label', describe(name) + ', print, ' + (left ? left + ' of ' + p.edition + ' left' : 'sold out'));
+    a.setAttribute('aria-label', describe(name) + ', print, ' + (left ? left + ' of ' + maxOf(p) + ' left' : 'sold out'));
     if (!left) f.classList.add('out');
-    const c = document.createElement('figcaption'); c.textContent = left ? 'originals available ' + left + ' of ' + p.edition : 'originals gone';
+    const c = document.createElement('figcaption'); c.textContent = left ? 'originals available ' + left + ' of ' + maxOf(p) : 'originals gone';
     f.append(c); wall.append(f);
   });
 })();
@@ -154,7 +157,7 @@ if (shop) (async () => {
   const draw = () => {
     const inBag = bag.get().filter(x => x.photo === name).length;
     const left = leftOf(p, t, name);
-    $('p-left').textContent = left ? 'originals available ' + left + ' of ' + p.edition : 'originals gone';
+    $('p-left').textContent = left ? 'originals available ' + left + ' of ' + maxOf(p) : 'originals gone';
     $('p-total').textContent = money(lineCents(p, pick));
     // the preview: the frame colour around the photo
     mount.dataset.frame = pick.frame;
@@ -192,7 +195,7 @@ if (bagEl) (async () => {
       const a = document.createElement('a'); a.href = 'print.html?p=' + encodeURIComponent(it.photo); a.className = 'nm'; a.textContent = describe(it.photo);
       const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
       const left = leftOf(p, t, it.photo);
-      const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' of ' + p.edition;
+      const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' of ' + maxOf(p);
       const c = document.createElement('span'); c.className = 'pr'; c.textContent = money(lineCents(p, it));
       const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = 'remove'; x.setAttribute('aria-label', 'remove ' + describe(it.photo));
       x.addEventListener('click', () => { const nb = bag.get(); nb.splice(i, 1); bag.set(nb); draw(); });
@@ -270,7 +273,7 @@ if (orderEl) (async () => {
   items.forEach(it => {
     const li = document.createElement('li');
     const a = document.createElement('span'); a.className = 'nm'; a.textContent = describe(it.photo);
-    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' of ' + p.edition : '— of ' + p.edition;
+    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' of ' + maxOf(p) : '— of ' + maxOf(p);
     const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
     li.append(a, e, d); ul.append(li);
   });
