@@ -48,7 +48,7 @@
     <img class="shot" id="c-shot" alt="">
     <dl>
       <div><dt>print</dt><dd id="c-name">—</dd></div>
-      <div><dt>edition</dt><dd id="c-ed">— / 10</dd></div>
+      <div><dt>edition</dt><dd id="c-ed">— of 10</dd></div>
       <div><dt>size</dt><dd id="c-size">—</dd></div>
       <div><dt>frame</dt><dd id="c-frame">—</dd></div>
       <div><dt>taken</dt><dd id="c-taken">—</dd></div>
@@ -69,7 +69,7 @@
   const nm = (kind, id) => ((P[kind] || []).find(x => x.id === id) || { name: id }).name;
   const of = q.get('of') || P.edition || 10;
   set('c-no', q.get('c')); set('c-name', describe(name)); set('c-of', String(of));
-  set('c-ed', (q.get('e') || '—') + ' / ' + of); set('c-size', nm('sizes', q.get('s'))); set('c-frame', nm('frames', q.get('f')));
+  set('c-ed', (q.get('e') || '—') + ' of ' + of); set('c-size', nm('sizes', q.get('s'))); set('c-frame', nm('frames', q.get('f')));
   set('c-date', q.get('d') || new Date().toISOString().slice(0, 10).replace(/-/g, '.'));
   if (/^[\w.-]+$/.test(name)) { $('c-shot').src = 'photos/w400/' + encodeURIComponent(name); $('c-shot').onerror = function () { this.onerror = null; this.src = 'photos/' + encodeURIComponent(name); }; }
   const s = name.replace(/\.[^.]+$/, '').replace(/[-_]\d+$/, ''), f = Object.assign({}, D[s], D[name]);

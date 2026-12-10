@@ -265,7 +265,7 @@ if (orderEl) (async () => {
   items.forEach(it => {
     const li = document.createElement('li');
     const a = document.createElement('span'); a.className = 'nm'; a.textContent = describe(it.photo);
-    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' / ' + p.edition : '— / ' + p.edition;
+    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' of ' + p.edition : '— of ' + p.edition;
     const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
     li.append(a, e, d); ul.append(li);
   });
