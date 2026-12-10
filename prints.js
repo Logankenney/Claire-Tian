@@ -71,17 +71,19 @@ bagLink();
 // the countdown (Logan, 2026-12-08): every prints page carries one quiet line, bottom right beside "ig":
 // how many originals are left across every picture, out of how many there ever will be
 (async () => {
-  if (!document.querySelector('.reel.prints, #shop, #bag, #order')) return;
+  if (!document.querySelector('.wall.prints, #shop, #bag, #order')) return;
   const el = document.createElement('span'); el.className = 'orig'; el.setAttribute('aria-live', 'polite');
   document.body.append(el);
   const [names, p, t] = await Promise.all([printable(), prices(), taken()]);
   if (!names.length) return el.remove();
   const all = names.length * p.edition, left = names.reduce((s, n) => s + leftOf(p, t, n), 0);
-  el.textContent = 'originals available ' + left.toLocaleString('en-US') + ' / ' + all.toLocaleString('en-US');
+  el.textContent = 'originals available ' + left.toLocaleString('en-US') + ' of ' + all.toLocaleString('en-US');
 })();
 
 // ---- prints.html: every print, newest first, with how many are left ----------------------------------------------
-const wall = document.querySelector('.reel.prints');
+// (Logan, 2026-12-10): in full colour, five to a row, every print going down the page; a click opens that print's page
+const WALL_SIZES = '(max-width: 720px) calc(50vw - 24px), calc((100vw - 290px) / 5)';
+const wall = document.querySelector('.wall.prints');
 if (wall) (async () => {
   const [names, info, who, p, t] = await Promise.all([printable(), photoSizes(), peopleIn(), prices(), taken()]);
   if (!names.length) return;
@@ -90,10 +92,11 @@ if (wall) (async () => {
     const left = leftOf(p, t, name);
     const f = figure(name, true, info[name]);
     const a = f.querySelector('a.frame');
+    f.querySelector('img').sizes = WALL_SIZES;
     a.href = 'print.html?p=' + encodeURIComponent(name);
     a.setAttribute('aria-label', describe(name) + ', print, ' + (left ? left + ' of ' + p.edition + ' left' : 'sold out'));
     if (!left) f.classList.add('out');
-    const c = document.createElement('figcaption'); c.textContent = left ? 'originals available ' + left + ' / ' + p.edition : 'originals gone';
+    const c = document.createElement('figcaption'); c.textContent = left ? 'originals available ' + left + ' of ' + p.edition : 'originals gone';
     f.append(c); wall.append(f);
   });
 })();
@@ -146,7 +149,7 @@ if (shop) (async () => {
   const draw = () => {
     const inBag = bag.get().filter(x => x.photo === name).length;
     const left = leftOf(p, t, name);
-    $('p-left').textContent = left ? 'originals available ' + left + ' / ' + p.edition : 'originals gone';
+    $('p-left').textContent = left ? 'originals available ' + left + ' of ' + p.edition : 'originals gone';
     $('p-total').textContent = money(lineCents(p, pick));
     // the preview: the frame colour around the photo
     mount.dataset.frame = pick.frame;
@@ -184,7 +187,7 @@ if (bagEl) (async () => {
       const a = document.createElement('a'); a.href = 'print.html?p=' + encodeURIComponent(it.photo); a.className = 'nm'; a.textContent = describe(it.photo);
       const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
       const left = leftOf(p, t, it.photo);
-      const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' / ' + p.edition;
+      const o = document.createElement('span'); o.className = 'sub left'; o.textContent = 'originals available ' + left + ' of ' + p.edition;
       const c = document.createElement('span'); c.className = 'pr'; c.textContent = money(lineCents(p, it));
       const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = 'remove'; x.setAttribute('aria-label', 'remove ' + describe(it.photo));
       x.addEventListener('click', () => { const nb = bag.get(); nb.splice(i, 1); bag.set(nb); draw(); });
@@ -262,7 +265,7 @@ if (orderEl) (async () => {
   items.forEach(it => {
     const li = document.createElement('li');
     const a = document.createElement('span'); a.className = 'nm'; a.textContent = describe(it.photo);
-    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' / ' + p.edition : '— / ' + p.edition;
+    const e = document.createElement('span'); e.className = 'pr'; e.textContent = it.edition ? it.edition + ' of ' + p.edition : '— of ' + p.edition;
     const d = document.createElement('span'); d.className = 'sub'; d.textContent = spec(p, it);
     li.append(a, e, d); ul.append(li);
   });
