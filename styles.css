@@ -395,6 +395,7 @@ button[data-cookie-choice]:disabled { border-bottom: 0; cursor: default; text-de
 .wall .frame img, .wall figure:hover .frame img { filter: none; }
 .prints figure:nth-of-type(n) { margin-bottom: 0; }
 .prints figcaption { justify-content: flex-start; }
+.wall figcaption { justify-content: flex-end; }   /* the grid (Logan, 2026-12-10): "originals available" sits under the bottom right corner of its picture */
 .prints figure.out .frame { opacity: .45; }
 /* the bag: two letters and a number, top right, like "close" on a photo's page */
 .bagl { position: fixed; top: 24px; right: 24px; color: var(--muted); z-index: 4; }
