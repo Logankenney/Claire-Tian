@@ -15,7 +15,9 @@ const NOTES = [
 
 const $ = id => document.getElementById(id);
 let EST = false;   // prices.json "estimate": true shows every price with a ~ and sends orders as requests, not to stripe
-const money = (c, firm) => c == null ? 'tbd' : (EST && !firm ? '~' : '') + '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// the bag page (body data-plain) shows plain prices, no ~ (Logan 12-11); the estimate note there still says they are estimates
+const PLAIN = document.body && document.body.hasAttribute('data-plain');
+const money = (c, firm) => c == null ? 'tbd' : (EST && !firm && !PLAIN ? '~' : '') + '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 let pricesP, takenP;
 const prices = () => pricesP || (pricesP = fetch('prints/prices.json', { cache: 'no-cache' }).then(r => r.json()).then(p => { EST = !!p.estimate; return p; }));
 // a frame's price can be one number, or one per size: { "<size id>": cents }
@@ -210,7 +212,7 @@ if (bagEl) (async () => {
     const priced = b.length && sub != null && ship != null && !p.estimate;
     send.textContent = priced ? 'pay' : 'send order';
     $('b-how').textContent = !b.length ? '' : priced ? 'you pay by card on the next page (stripe). apple pay and google pay work too.'
-      : p.estimate && sub != null ? 'prices with a ~ are estimates. send the order, she holds your editions and writes with the final price and a payment link.'
+      : p.estimate && sub != null ? 'prices are estimates. send the order, she holds your editions and writes with the final price and a payment link.'
       : 'prices are being set. send the order and she holds your editions and writes with the price and a payment link.';
     form.classList.toggle('off', !b.length);
     send.disabled = !b.length;
@@ -229,7 +231,6 @@ if (bagEl) (async () => {
     if (ship.street.length < 4) { status.textContent = 'where it goes: street and number.'; return f.street.focus(); }
     if (!ship.city) { status.textContent = 'and the city.'; return f.city.focus(); }
     if (!ship.zip && ship.country !== '') { status.textContent = 'and the zip.'; return f.zip.focus(); }
-    if (!f.agree.checked) { status.textContent = 'tick the box first.'; return f.agree.focus(); }
     send.disabled = true; status.textContent = 'sending…';
     const keep = (ref, out) => {
       try { sessionStorage.setItem('ct-order', JSON.stringify({ ref, name: order.name, address: order.address, country: order.country,
