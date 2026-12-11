@@ -229,7 +229,6 @@ if (bagEl) (async () => {
     if (ship.street.length < 4) { status.textContent = 'where it goes: street and number.'; return f.street.focus(); }
     if (!ship.city) { status.textContent = 'and the city.'; return f.city.focus(); }
     if (!ship.zip && ship.country !== '') { status.textContent = 'and the zip.'; return f.zip.focus(); }
-    if (!f.agree.checked) { status.textContent = 'tick the box first.'; return f.agree.focus(); }
     send.disabled = true; status.textContent = 'sending…';
     const keep = (ref, out) => {
       try { sessionStorage.setItem('ct-order', JSON.stringify({ ref, name: order.name, address: order.address, country: order.country,
