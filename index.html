@@ -24,10 +24,15 @@
 <meta name="twitter:description" content="claire tian, a film photographer in new york city. only feelings: photographs on film of people, weddings and travel, from tokyo and prague to portugal.">
 <meta name="twitter:image" content="https://www.claire-tian.com/og-image.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://www.claire-tian.com/#website", "url": "https://www.claire-tian.com/", "name": "claire tian", "alternateName": ["Claire Tian", "claire-tian.com"], "publisher": {"@id": "https://www.claire-tian.com/#claire"}}, {"@type": "Person", "@id": "https://www.claire-tian.com/#claire", "name": "Claire Tian", "alternateName": "claire tian", "url": "https://www.claire-tian.com/", "image": "https://www.claire-tian.com/og-image.jpg", "jobTitle": "Film photographer", "description": "claire tian is a film photographer in new york city: people, weddings and travel, shot on 35mm film.", "knowsAbout": ["film photography", "35mm film", "wedding photography", "portrait sessions", "photo walks"], "homeLocation": {"@type": "City", "name": "New York City"}, "sameAs": ["https://www.instagram.com/clairetianofficial/"]}, {"@type": "ProfessionalService", "@id": "https://www.claire-tian.com/#studio", "name": "claire tian · film photographer", "url": "https://www.claire-tian.com/", "image": "https://www.claire-tian.com/og-image.jpg", "description": "film photographer in new york city. film sessions, photo walks, weddings and limited edition prints.", "founder": {"@id": "https://www.claire-tian.com/#claire"}, "areaServed": {"@type": "City", "name": "New York City"}, "address": {"@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US"}, "email": "hello@claire-tian.com", "sameAs": ["https://www.instagram.com/clairetianofficial/"], "potentialAction": {"@type": "ReserveAction", "target": "https://www.claire-tian.com/book.html"}}]}</script>
+<!-- /index (Logan, 2026-12-13): an address-only page of every photo on the site, large. GitHub Pages serves this file
+     at /index as well as at /, so the address decides which page draws: home at /, the index at /index. it has no
+     link anywhere, is not in sitemap.xml and asks search engines not to list it. -->
+<script>if (/^\/index\/?$/.test(location.pathname)) { document.documentElement.classList.add('all'); document.title = 'index · claire tian';
+  var nx = document.createElement('meta'); nx.name = 'robots'; nx.content = 'noindex, nofollow'; document.head.appendChild(nx); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="styles.css?v=54">
 </head>
 <body class="home">
   <aside class="side">
@@ -50,6 +55,7 @@
     <figure><div class="frame p5" role="img" aria-label="photograph 05, not yet added"></div></figure>
     <figure><div class="frame p6" role="img" aria-label="photograph 06, not yet added"></div></figure>
   </main>
+  <main class="wall every" id="every" tabindex="0" aria-label="every photograph, scroll down"></main>
 
 <script src="site.js?v=25"></script>
 <script src="auth.js?v=1"></script>

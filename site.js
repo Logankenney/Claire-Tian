@@ -2,7 +2,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 
 // let a normal mouse wheel move the photo dump strip sideways on desktop
 // (nothing on the site scrolls down, so the wheel has nothing else to do)
-const reel = document.getElementById('work');
+// /index (see index.html): the same file as home, drawn as every photo instead of three
+const ALL = document.documentElement.classList.contains('all');
+const reel = ALL ? null : document.getElementById('work');
 const strip = document.querySelector('.reel');
 if (strip && !strip.classList.contains('still')) strip.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
@@ -99,6 +101,7 @@ async function photoSizes() {
 }
 // how wide a frame is drawn, in CSS pixels (from --frame-h and --one-h in styles.css, a frame being 2 by 3)
 const GRID_SIZES = '(max-width: 720px) 39vh, (max-width: 1000px) calc(46.7vw - 117px), calc(30.7vw - 77px)';
+const EVERY_SIZES = '(max-width: 720px) calc(50vw - 24px), (max-width: 1000px) calc(50vw - 150px), calc(33vw - 110px)';
 const ONE_SIZES = '(max-width: 720px) 38vh, 56vh';
 const setPhoto = (img, name, info, sizes) => {
   const file = encodeURIComponent(name);
@@ -111,14 +114,14 @@ const setPhoto = (img, name, info, sizes) => {
   }
   img.src = 'photos/' + file;
 };
-const figure = (name, link, info) => {
+const figure = (name, link, info, sizes = GRID_SIZES) => {
   const f = document.createElement('figure'); f.dataset.name = name;
   // the frame is a link on home and photo dump (Logan, 2026-12-09: home photos open their page too): a click opens
   // that photo's own page, with its date, location, camera and film
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
   if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
   const img = new Image(); img.alt = describe(name) + ', a film photograph by claire tian'; img.loading = 'lazy'; img.decoding = 'async';
-  setPhoto(img, name, info, GRID_SIZES);
+  setPhoto(img, name, info, sizes);
   frame.append(img);
   f.append(frame);
   return f;
@@ -158,6 +161,15 @@ if (recent) (async () => {
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
   names.forEach(name => recent.append(figure(name, true, info[name])));
+})();
+
+// /index (Logan, 2026-12-13): every photo the site shows, large, newest first, each a link to its own page. it reads the
+// same list as home and photo dump (photoList), so whatever is hidden there (copies of one picture, digital photos)
+// is hidden here too, and no picture shows twice. neighbours with the same people are moved apart, as everywhere.
+const every = ALL && document.getElementById('every');
+if (every) (async () => {
+  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
+  apart(list.slice().reverse(), who).forEach(name => every.append(figure(name, true, info[name], EVERY_SIZES)));
 })();
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
