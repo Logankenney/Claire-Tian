@@ -55,10 +55,6 @@
     <image:image><image:loc>https://www.claire-tian.com/photos/2026-10-20-tokyo-on-film-reel-05.webp</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.claire-tian.com/prints.html</loc>
-    <lastmod>2026-12-10</lastmod>
-  </url>
-  <url>
     <loc>https://www.claire-tian.com/book.html</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
@@ -67,7 +63,7 @@
     <lastmod>2026-12-08</lastmod>
   </url>
   <url>
-    <loc>https://www.claire-tian.com/privacy.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <loc>https://www.claire-tian.com/terms.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>
