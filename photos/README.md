@@ -56,3 +56,10 @@ people appear only in candid or unposed photographs. no posed portraits: nobody 
 
 files named `...-reel-NN` are full frames taken from Claire's instagram reels (2026-11-26), cropped to 2 by 3. none has
 text in it (titles, captions, signs or watermarks), and none is a posed portrait.
+
+## approved exceptions
+
+on 2026-12-13 Logan approved all 18 photos in the `2026-12-13-on-film` set for the photo dump, with the usual
+rules (no text, no repeats, portrait frames) waived for that set, under his standing approval that every face, image
+and likeness is Claire Tian's and approved for use. `photos/keep.json` lists the photos that show even though they
+repeat another picture; `tools/photos.py` never hides them as copies.

@@ -151,6 +151,11 @@ def main() -> int:
     (PHOTOS / 'sizes.json').write_text('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in sizes.items()) + '\n}\n')
     print(f'sizes.json: {len(sizes)} photos')
     same = same_pictures(names)
+    # photos/keep.json: photos Logan approved to show even though they repeat another picture (2026-12-13).
+    # each one shows, and is never hidden as a copy.
+    kpath = PHOTOS / 'keep.json'
+    keep = set(json.loads(kpath.read_text())) if kpath.exists() else set()
+    same = {c: o for c, o in same.items() if c not in keep}
     (PHOTOS / 'same.json').write_text('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in sorted(same.items())) + '\n}\n' if same else '{}\n')
     for copy, keep in sorted(same.items()):
         print(f'same picture: {copy} = {keep} (only {keep} shows)')
