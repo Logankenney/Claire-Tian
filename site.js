@@ -80,6 +80,12 @@ const apart = (list, who) => {
   }
   return out;
 };
+// alt text (photos/alt.json): what is in each film photo, the place, the film and the camera, for screen readers and
+// search. a photo not listed there falls back to its file name, as before.
+let ALT = {};
+const altReady = fetch('photos/alt.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { ALT = j || {}; }).catch(() => {});
+const altOf = name => (typeof ALT[name] === 'string' && ALT[name]) ? ALT[name] + ', film photograph by claire tian' : describe(name) + ', a film photograph by claire tian';
+const shortOf = name => (typeof ALT[name] === 'string' && ALT[name]) ? ALT[name].split(',')[0] : describe(name);
 const describe = name => name.replace(/\.[^.]+$/, '').replace(/^\d{4}[-_.]?\d{2}[-_.]?\d{0,2}[-_.]?/, '').replace(/[-_]+/g, ' ').trim() || 'photograph';
 // photos have no caption under them (Logan, 2026-12-01): no numbers, no dates, no "35mm".
 // photos/sizes.json (written by tools/photos.py): each photo's pixel size and the lighter widths made from it.
@@ -119,8 +125,8 @@ const figure = (name, link, info, sizes = GRID_SIZES) => {
   // the frame is a link on home and photo dump (Logan, 2026-12-09: home photos open their page too): a click opens
   // that photo's own page, with its date, location, camera and film
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
-  if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
-  const img = new Image(); img.alt = describe(name) + ', a film photograph by claire tian'; img.loading = 'lazy'; img.decoding = 'async';
+  if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + shortOf(name)); }
+  const img = new Image(); img.alt = altOf(name); img.loading = 'lazy'; img.decoding = 'async';
   setPhoto(img, name, info, sizes);
   frame.append(img);
   f.append(frame);
@@ -129,7 +135,7 @@ const figure = (name, link, info, sizes = GRID_SIZES) => {
 
 // home: three frames, still, each a link to its photo's page, drawn from the photos folder in a new random order on every page load.
 if (reel) (async () => {
-  const [names, info] = await Promise.all([photoList(), photoSizes()]);
+  const [names, info] = await Promise.all([photoList(), photoSizes(), altReady]);
   if (names.length) {
     reel.querySelectorAll('figure').forEach(f => f.remove());
     names.forEach(name => reel.append(figure(name, true, info[name])));
@@ -155,7 +161,7 @@ if (reel) (async () => {
 // photo dump: the newest few, by file name
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
-  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
+  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn(), altReady]);
   // the newest few, then neighbours with the same people moved apart (within those few, so none is swapped out)
   const names = apart(list.slice().reverse().slice(0, RECENT), who);
   if (!names.length) return;
@@ -168,7 +174,7 @@ if (recent) (async () => {
 // is hidden here too, and no picture shows twice. neighbours with the same people are moved apart, as everywhere.
 const every = ALL && document.getElementById('every');
 if (every) (async () => {
-  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
+  const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn(), altReady]);
   apart(list.slice().reverse(), who).forEach(name => every.append(figure(name, true, info[name], EVERY_SIZES)));
 })();
 
@@ -181,9 +187,11 @@ if (single) (async () => {
   const miss = () => { single.querySelector('.single').hidden = true; single.querySelector('.gone').hidden = false; };
   if (!/^[\w.-]+$/.test(name) || !isPhoto(name)) return miss();
   const img = single.querySelector('img');
-  img.onerror = miss; img.alt = describe(name) + ', a film photograph by claire tian';
+  await altReady;
+  img.onerror = miss; img.alt = altOf(name);
   setPhoto(img, name, (await photoSizes())[name], ONE_SIZES);
-  document.title = describe(name) + ' · claire tian';
+  document.title = shortOf(name) + ' · claire tian';
+  const md = document.querySelector('meta[name=description]'); if (md && ALT[name]) md.content = altOf(name) + '.';
   // "close" goes back to where the photo was opened from, or home when the page was opened directly
   single.querySelector('.close').addEventListener('click', e => {
     let here = false; try { here = new URL(document.referrer).origin === location.origin; } catch (err) {}

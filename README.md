@@ -14,6 +14,9 @@ A plain static site served by GitHub Pages at https://www.claire-tian.com. There
 | `styles.css` | All styling: light, black and white, lowercase |
 | `site.js` | Loads the photos listed in `photos.json` in a new random order on each page load, sideways scrolling |
 | `photos/` | The photographs, as high-resolution WebP copies with lighter copies in `photos/w400/` to `photos/w1200/` for the browser to pick from; originals in `photos/originals/` (see `photos/README.md`) |
+| `about.html`, `stories.html`, `stories/`, `film.html` | The written pages: about Claire, one story page per roll (frames, camera, film, alt text), and how a film session works with the sessions, fees and film FAQ. Written by `tools/pages.py`: edit the words there and run it. Words only Claire can give show as dashed "for claire" boxes, and a page with any left is kept out of search and `sitemap.xml` |
+| `photos/alt.json` | Alt text for each film photograph (what is in it, the place, the film, the camera), used by `site.js` and the story pages |
+| `pages.js` | On every page: the "roll of the month" newsletter note (once per browser, `ct-news`), and sideways scrolling for the written pages |
 | `photos.json` | The list of photos the pages show, written by `tools/photos.py` |
 | `tools/photos.py` | Makes the WebP copies of new photos and rewrites `photos.json` and `photos/sizes.json` |
 | `booking.js` | The contact address (`CONTACT_EMAIL`, one line) and the idea box |

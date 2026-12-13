@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code. Logan 2026-12-03 08:22Z: \"Add the visitor cookie\".",
-  "updated": "2026-12-03",
+  "updated": "2026-12-13",
   "cookies": [
     {
       "name": "ct-visitor",
@@ -75,6 +75,15 @@
       "kept": "until the tab is closed",
       "category": "strictly necessary (site function)",
       "personal_data": "yes: the email, date and address the visitor just entered"
+    },
+    {
+      "name": "ct-news",
+      "type": "localStorage",
+      "set_by": "pages.js",
+      "purpose": "remembers that the roll of the month newsletter note was answered (joined or no thanks), so it shows only once per browser",
+      "kept": "until the browser's site data is cleared (?news on any page shows the note again)",
+      "category": "strictly necessary (site function)",
+      "personal_data": "no"
     }
   ],
   "third_parties": [
