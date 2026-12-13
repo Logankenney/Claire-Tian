@@ -17,13 +17,26 @@ const HOME = 3;         // how many the home page shows
 const RECENT = 20;       // how many the photo dump page shows (Logan, 2026-12-09: 20 slots, was 10)
 
 const isPhoto = name => /\.(jpe?g|png|webp)$/i.test(name);
+// digital photos are hidden for now (Logan, 2026-12-13: "hide all digital photos from the site for now"): a photo whose
+// camera or film in photos/details.json says "digital" is left off home, photo dump and prints, and its own page shows
+// the "not here" note. the files and their details stay. to show them again, set SHOW_DIGITAL to true.
+const SHOW_DIGITAL = false;
+const setOf = name => name.replace(/\.[^.]+$/, '').replace(/[-_]\d+$/, '');
+const isDigital = (name, details) => {
+  const f = Object.assign({}, details[setOf(name)], details[name]);
+  return /digital/.test(String(f.film || '') + ' ' + String(f.camera || ''));
+};
+async function photoDetails() {
+  try { const r = await fetch('photos/details.json', { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) {}
+  return {};
+}
 // rule: one picture never shows twice on a page. photos/same.json (written by tools/photos.py) names every file that
 // is the same picture as another under a different name, for example a still from a reel that repeats a photo.
 // such a copy is left out whenever its original is in the list, so the home wheel and photo dump only ever draw
 // different pictures. a name listed twice is also kept once.
 async function photoList() {
   try {
-    const cached = sessionStorage.getItem('photo-list-v2');
+    const cached = sessionStorage.getItem('photo-list-v3');
     if (cached) return JSON.parse(cached);
   } catch (e) {}
   let names = [];
@@ -35,12 +48,13 @@ async function photoList() {
     const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/photos');
     if (r.ok) names = (await r.json()).filter(f => f.type === 'file' && isPhoto(f.name)).map(f => f.name).sort();
   } catch (e) {}
+  if (!SHOW_DIGITAL && names.length) { const details = await photoDetails(); names = names.filter(n => !isDigital(n, details)); }
   let same = {};
   try { const r = await fetch('photos/same.json', { cache: 'no-cache' }); if (r.ok) same = await r.json(); } catch (e) {}
   const here = new Set(names);
   const original = name => { const seen = new Set(); while (same[name] && here.has(same[name]) && !seen.has(name)) { seen.add(name); name = same[name]; } return name; };
   names = [...here].filter(name => original(name) === name);
-  if (names.length) try { sessionStorage.setItem('photo-list-v2', JSON.stringify(names)); } catch (e) {}
+  if (names.length) try { sessionStorage.setItem('photo-list-v3', JSON.stringify(names)); } catch (e) {}
   return names;
 }
 // rule: two photos of the same people never sit side by side (Logan, 2026-12-01). they may share a page.
@@ -163,9 +177,8 @@ if (single) (async () => {
     let here = false; try { here = new URL(document.referrer).origin === location.origin; } catch (err) {}
     if (here && history.length > 1) { e.preventDefault(); history.back(); }
   });
-  let all = {};
-  try { const r = await fetch('photos/details.json', { cache: 'no-cache' }); if (r.ok) all = await r.json(); } catch (e) {}
-  const set = name.replace(/\.[^.]+$/, '').replace(/[-_]\d+$/, '');
-  const facts = Object.assign({}, all[set], all[name]);
+  const all = await photoDetails();
+  if (!SHOW_DIGITAL && isDigital(name, all)) return miss();
+  const facts = Object.assign({}, all[setOf(name)], all[name]);
   single.querySelectorAll('dd[data-k]').forEach(dd => { const v = String(facts[dd.dataset.k] || '').trim(); if (v) dd.textContent = v; });
 })();
