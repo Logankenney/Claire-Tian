@@ -151,8 +151,8 @@ def main() -> int:
     (PHOTOS / 'sizes.json').write_text('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in sizes.items()) + '\n}\n')
     print(f'sizes.json: {len(sizes)} photos')
     same = same_pictures(names)
-    # photos/keep.json: photos Logan approved to show even though they repeat another picture (2026-12-13).
-    # each one shows, and is never hidden as a copy.
+    # photos/keep.json: photos the check above wrongly takes for a repeat (checked by eye). each one shows. a real
+    # repeat never goes in it: the site never shows one picture twice (Logan, 2026-12-13).
     kpath = PHOTOS / 'keep.json'
     keep = set(json.loads(kpath.read_text())) if kpath.exists() else set()
     same = {c: o for c, o in same.items() if c not in keep}
