@@ -103,7 +103,7 @@ const figure = (name, link, info) => {
   // that photo's own page, with its date, location, camera and film
   const frame = document.createElement(link ? 'a' : 'div'); frame.className = 'frame fit';
   if (link) { frame.href = 'photo.html?p=' + encodeURIComponent(name); frame.setAttribute('aria-label', 'open ' + describe(name)); }
-  const img = new Image(); img.alt = describe(name); img.loading = 'lazy'; img.decoding = 'async';
+  const img = new Image(); img.alt = describe(name) + ', a film photograph by claire tian'; img.loading = 'lazy'; img.decoding = 'async';
   setPhoto(img, name, info, GRID_SIZES);
   frame.append(img);
   f.append(frame);
@@ -155,7 +155,7 @@ if (single) (async () => {
   const miss = () => { single.querySelector('.single').hidden = true; single.querySelector('.gone').hidden = false; };
   if (!/^[\w.-]+$/.test(name) || !isPhoto(name)) return miss();
   const img = single.querySelector('img');
-  img.onerror = miss; img.alt = describe(name);
+  img.onerror = miss; img.alt = describe(name) + ', a film photograph by claire tian';
   setPhoto(img, name, (await photoSizes())[name], ONE_SIZES);
   document.title = describe(name) + ' · claire tian';
   // "close" goes back to where the photo was opened from, or home when the page was opened directly
