@@ -52,6 +52,13 @@ file names that must not be neighbours, with no word on who is in them. a photo 
 
 people appear only in candid or unposed photographs. no posed portraits: nobody looking into the lens, arranged for the picture. if a photo is unclear, leave it out and ask.
 
+## digital photos are hidden for now
+
+(Logan, 2026-12-13) a photo whose camera or film in `details.json` says "digital" does not show on home, photo dump or
+prints, and its own page shows the "not here" note. it is also left out of `sitemap.xml`. the files and their details
+stay here. today that is portugal 04 to 13, the portugal and tokyo reel stills and the yokohama ferris wheel (`tokyo-on-film-02`). to show
+them again, set `SHOW_DIGITAL` to `true` in `site.js` and put their lines back in `sitemap.xml`.
+
 ## stills from reels
 
 files named `...-reel-NN` are full frames taken from Claire's instagram reels (2026-11-26), cropped to 2 by 3. none has
