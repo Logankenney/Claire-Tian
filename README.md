@@ -9,7 +9,7 @@ A plain static site served by GitHub Pages at https://www.claire-tian.com. There
 | File | What it is |
 |---|---|
 | `index.html` | Home page: the two lines of copy and three frames, shrunk to fit; it does not scroll or change |
-| `recent.html` | Photo dump (menu name; the file keeps its old name so links still work), newest first, in the same sideways strip, with the short about copy |
+| `photodump.html` | Photo dump, served at www.claire-tian.com/photodump (`recent.html` now only redirects there so old links work), newest first, in the same sideways strip, with the short about copy |
 | `contact.html` | The contact address and the "i have an idea" box |
 | `styles.css` | All styling: light, black and white, lowercase |
 | `site.js` | Loads the photos listed in `photos.json` in a new random order on each page load, sideways scrolling |
