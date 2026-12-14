@@ -153,17 +153,15 @@ if (reel) (async () => {
   show();
 })();
 
-// portrait and landscape photos spread evenly through the photo dump (Logan, 2026-12-14: "mix up the photos so that the
-// portrait and landscapes are better mixed"): each shape keeps its newest-first order, and the next photo is taken from
-// whichever shape is further behind its fair share, so landscapes never bunch up at one end.
+// portrait and landscape photos spread through the photo dump (Logan, 2026-12-14: "mix up the photos so that the
+// portrait and landscapes are better mixed", then "do not make it such an obvious repeat"): each shape keeps its
+// newest-first order and gets an even share of places, then every photo is nudged a little earlier or later by an
+// amount fixed by its file name, so the mix is even overall but never a regular pattern. same order on every load.
+const nudge = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000 - .5; };
 const mixShapes = (list, info) => {
   const wide = n => info[n] && info[n].w > info[n].h;
-  const L = list.filter(wide), P = list.filter(n => !wide(n)), out = [];
-  let l = 0, p = 0;
-  while (l < L.length || p < P.length) {
-    if (p < P.length && (l >= L.length || (p + .5) / P.length <= (l + .5) / L.length)) out.push(P[p++]); else out.push(L[l++]);
-  }
-  return out;
+  const place = group => group.map((n, i) => [(i + .5 + nudge(n) * 1.5) / group.length, n]);
+  return place(list.filter(wide)).concat(place(list.filter(n => !wide(n)))).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 };
 // photo dump: every active photo, newest first, by file name (Logan, 2026-12-14: "expand carousel to show all active
 // photos"; was the newest 20). it reads photoList, so copies of one picture and hidden digital photos stay out and no
