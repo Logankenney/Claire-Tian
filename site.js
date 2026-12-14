@@ -16,7 +16,6 @@ if (strip && !strip.classList.contains('still')) strip.addEventListener('wheel',
 // If neither can be read, or the folder is empty, the grey stand-in frames stay.
 const REPO = 'Logankenney/Claire-Tian';
 const HOME = 3;         // how many the home page shows
-const RECENT = 20;       // how many the photo dump page shows (Logan, 2026-12-09: 20 slots, was 10)
 
 const isPhoto = name => /\.(jpe?g|png|webp)$/i.test(name);
 // digital photos are hidden for now (Logan, 2026-12-13: "hide all digital photos from the site for now"): a photo whose
@@ -152,12 +151,13 @@ if (reel) (async () => {
   show();
 })();
 
-// photo dump: the newest few, by file name
+// photo dump: every active photo, newest first, by file name (Logan, 2026-12-14: "expand carousel to show all active
+// photos"; was the newest 20). it reads photoList, so copies of one picture and hidden digital photos stay out and no
+// picture shows twice. neighbours with the same people are moved apart.
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
   const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
-  // the newest few, then neighbours with the same people moved apart (within those few, so none is swapped out)
-  const names = apart(list.slice().reverse().slice(0, RECENT), who);
+  const names = apart(list.slice().reverse(), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
   names.forEach(name => recent.append(figure(name, true, info[name])));
