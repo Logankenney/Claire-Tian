@@ -143,6 +143,14 @@ button.send:hover { border-bottom-color: transparent; }
 .plate .facts { width: 30ch; }
 .plate .facts dt { flex: 1; display: flex; align-items: baseline; }
 .plate .facts dt::after { content: ""; flex: 1; margin: 0 8px; border-bottom: 1px dotted var(--muted); opacity: .7; transform: translateY(-3px); }
+/* the photo page (Logan, 2026-12-14): the photo in its original shape and orientation, full colour, never cropped.
+   the frame takes the photo's own width over height (--ar, set by site.js), as large as fits: no taller than --one-h-max,
+   no wider than the room beside the facts. the width is worked out, not left to aspect-ratio (Safari, see photo dump). */
+.plate { --one-h-max: 84vh; --one-w-max: calc(100vw - var(--side) - 30ch - 12vw); }
+.plate .single .frame { aspect-ratio: var(--ar, 2 / 3);
+  --one-w: min(var(--one-w-max), calc(var(--one-h-max) * var(--ar, .6667)));
+  width: var(--one-w); height: calc(var(--one-w) / var(--ar, .6667)); }
+.plate .single .frame img { object-fit: contain; filter: none; }
 
 /* the contact page only: the prompt, text box and "send" sit half way down, at the left edge where the pictures start on the other pages, text left-justified */
 .sheet.contact { inset: 0 0 0 var(--side); padding: 22px 24px 22px 0; justify-content: center; align-items: flex-start; text-align: left; }
@@ -180,7 +188,7 @@ button.send:hover { border-bottom-color: transparent; }
   .dump .reel { flex: none; padding: 0 18vw 0 18px; }
   /* one photograph: under the name and menu, its facts under it */
   .one { position: static; flex: 1; min-height: 0; padding: 12px 18px 18px; }
-  .plate { --one-h: min(56vh, 120vw); }
+  .plate { --one-h: min(56vh, 120vw); --one-h-max: 56vh; --one-w-max: calc(100vw - 36px); }
   .plate .single { flex-direction: column; align-items: stretch; gap: 12px; }
   .plate .facts { width: auto; }
   .close { top: 20px; right: 18px; }
