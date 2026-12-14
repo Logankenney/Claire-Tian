@@ -211,7 +211,10 @@ if (single) (async () => {
   const info = (await photoSizes())[name];
   // the photo keeps its own shape and colour, never cropped (Logan, 2026-12-14: "display the image in its original
   // format and orientation"): the frame takes the photo's width over height, as on photo dump
-  if (info && info.w && info.h) single.querySelector('.frame').style.setProperty('--ar', (info.w / info.h).toFixed(4));
+  if (info && info.w && info.h) {
+    single.querySelector('.frame').style.setProperty('--ar', (info.w / info.h).toFixed(4));
+    document.body.style.setProperty('--ar', (info.w / info.h).toFixed(4));   // the menu lines up with the photo's top (styles.css)
+  }
   setPhoto(img, name, info, ONE_SIZES);
   document.title = shortOf(name) + ' · claire tian';
   const md = document.querySelector('meta[name=description]'); if (md && ALT[name]) md.content = altOf(name) + '.';
