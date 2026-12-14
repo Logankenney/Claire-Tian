@@ -23,7 +23,7 @@ import argparse, datetime, json, pathlib, re
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = [("home", "index.html"), ("photo dump", "recent.html"), ("photo", "photo.html"),
+PAGES = [("home", "index.html"), ("photo dump", "photodump.html"), ("photo", "photo.html"),
          ("contact", "contact.html"), ("privacy", "privacy.html"), ("404", "404.html")]
 SEV = {"high": "🔴 high", "medium": "🟡 medium", "low": "🟢 low"}
 SPARK = "▁▂▃▄▅▆▇█"

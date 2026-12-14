@@ -18,7 +18,7 @@ import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://www.claire-tian.com'
-CSS_V = 61
+CSS_V = 62
 JS_V = '1'
 TODAY = '2026-12-13'
 
@@ -288,7 +288,7 @@ def head(title, description, path, jsonld, noindex, image=None):
 '''
 
 
-NAV = [('/recent.html', 'photo dump'), ('/stories.html', 'stories'), ('/book.html', 'bookings'),
+NAV = [('/photodump', 'photo dump'), ('/stories.html', 'stories'), ('/book.html', 'bookings'),
        ('/about.html', 'about'), ('/contact.html', 'contact')]
 
 
@@ -309,7 +309,7 @@ def side(here):
 FOOT = f'''
 <script src="/auth.js?v=1"></script>
 <script src="/pages.js?v={JS_V}"></script>
-<script src="/stats.js?v=6" defer></script>
+<script src="/stats.js?v=7" defer></script>
 </body>
 </html>
 '''
