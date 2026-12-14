@@ -18,7 +18,7 @@ import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://www.claire-tian.com'
-CSS_V = '56'
+CSS_V = 57
 JS_V = '1'
 TODAY = '2026-12-13'
 

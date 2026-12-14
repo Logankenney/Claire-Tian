@@ -200,6 +200,17 @@ button.send:hover { border-bottom-color: transparent; }
   .dump .recent .frame { width: calc(100vw - 36px); height: calc(100vh - 160px); height: calc(100svh - 160px); max-height: calc((100vw - 36px) * 19.5 / 9); }
 }
 @media (max-height: 520px) { .sheet, .sheet.contact { overflow-y: auto; justify-content: flex-start; } }   /* a phone on its side still reaches "send" */
+/* photo dump (Logan, 2026-12-14): every picture in its original colour, never black and white, and never cropped.
+   each frame takes its photo's own shape (--ar, width over height, set by site.js), all at one height, so landscape
+   photos sit wider than portrait ones in the same row, like petra-collins.com/artwork. home is unchanged. */
+.recent .frame { aspect-ratio: var(--ar, 2 / 3); }
+.recent .frame img, .recent figure:hover .frame img { filter: none; object-fit: contain; }
+@media (max-width: 720px) and (hover: none) and (pointer: coarse) {
+  /* a phone: one photo per swipe, as large as the space allows, in its own shape (no longer cut to the screen's shape) */
+  .dump .recent figure { justify-content: center; }
+  .dump .recent .frame { height: auto; max-height: none; aspect-ratio: var(--ar, 2 / 3);
+    width: min(calc(100vw - 36px), calc((100svh - 160px) * var(--ar, .6667))); }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* join / account (account.html): the contact page's column, an email line instead of a box */
