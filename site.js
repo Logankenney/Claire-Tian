@@ -101,7 +101,8 @@ async function photoSizes() {
 // how wide a frame is drawn, in CSS pixels (from --frame-h and --one-h in styles.css, a frame being 2 by 3)
 const GRID_SIZES = '(max-width: 720px) 39vh, (max-width: 1000px) calc(46.7vw - 117px), calc(30.7vw - 77px)';
 const EVERY_SIZES = '(max-width: 720px) calc(50vw - 24px), (max-width: 1000px) calc(50vw - 150px), calc(33vw - 110px)';
-const ONE_SIZES = '(max-width: 720px) 38vh, 56vh';
+// photo page: the photo in its own shape, so a landscape one is drawn wider (up to the room left beside its facts)
+const ONE_SIZES = '(max-width: 720px) calc(100vw - 36px), calc(100vw - 230px - 40ch)';
 // photo dump: one height for every photo, so a landscape one is drawn about twice as wide as a portrait one
 const DUMP_SIZES = '(max-width: 720px) calc(100vw - 36px), 60vw';
 const setPhoto = (img, name, info, sizes) => {
@@ -200,7 +201,11 @@ if (single) (async () => {
   if (!/^[\w.-]+$/.test(name) || !isPhoto(name)) return miss();
   const img = single.querySelector('img');
   img.onerror = miss; img.alt = describe(name) + ', a film photograph by claire tian';
-  setPhoto(img, name, (await photoSizes())[name], ONE_SIZES);
+  const info = (await photoSizes())[name];
+  // the photo keeps its own shape and colour, never cropped (Logan, 2026-12-14: "display the image in its original
+  // format and orientation"): the frame takes the photo's width over height, as on photo dump
+  if (info && info.w && info.h) single.querySelector('.frame').style.setProperty('--ar', (info.w / info.h).toFixed(4));
+  setPhoto(img, name, info, ONE_SIZES);
   document.title = describe(name) + ' · claire tian';
   // "close" goes back to where the photo was opened from, or home when the page was opened directly
   single.querySelector('.close').addEventListener('click', e => {
