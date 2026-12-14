@@ -532,18 +532,13 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 
 /* ---- written pages: about, stories, film (tools/pages.py) -----------------------------------------------------------
    the same sideways strip as photo dump, with columns of words between the frames. the one mark of its own is the
-   film edge: a row of sprocket holes along the top and bottom of the strip that moves with it, and the film stock and
-   frame number over each frame, the way they are printed on the edge of a negative. */
+   film stock and frame number over each frame, the way they are printed on the edge of a negative. the sprocket holes
+   are on photo dump only (Logan, 2026-12-14). */
 .strip {
   position: fixed; inset: 0 0 0 var(--side);
   display: flex; align-items: center; gap: 4vw;
   padding: 56px 12vw 56px 0;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; outline: none;
-  /* the holes: 35mm (ks) perforations, taller than wide with rounded corners, a filled hole with a hairline edge */
-  --sprocket: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2212%22%3E%3Crect%20x%3D%224.5%22%20y%3D%220.5%22%20width%3D%227%22%20height%3D%2211%22%20rx%3D%221.6%22%20fill%3D%22%23cbc1ab%22%20stroke%3D%22%238f897b%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E");
-  background-image: var(--sprocket), var(--sprocket);
-  background-size: 16px 12px, 16px 12px; background-repeat: repeat-x, repeat-x;
-  background-position: 0 18px, 0 calc(100% - 30px); background-attachment: local, local;
 }
 .strip::-webkit-scrollbar { display: none; }
 .strip:focus-visible { outline: 1px solid var(--ink); outline-offset: -6px; }
@@ -578,8 +573,7 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 .todo { outline: 1px dashed var(--muted); outline-offset: 3px; color: var(--muted); }
 .todo-k { color: var(--ink); }
 @media (max-width: 720px) {
-  .strip { position: static; flex: 1; min-height: 0; gap: 9vw; padding: 44px 18vw 48px 18px; align-items: center;
-    background-position: 0 12px, 0 calc(100% - 45px); }   /* the bottom row sits above "terms", "join" and "ig" */
+  .strip { position: static; flex: 1; min-height: 0; gap: 9vw; padding: 44px 18vw 48px 18px; align-items: center; }
   .strip .col { flex-basis: 76vw; max-height: none; max-height: calc(100svh - 190px); overflow-y: auto; }
   .strip .end { flex-basis: 60vw; }
   .shot .frame { height: min(56vh, 120vw); height: min(56svh, 120vw); }
