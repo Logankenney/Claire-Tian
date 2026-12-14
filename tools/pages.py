@@ -79,10 +79,11 @@ STORIES = [
                    '2026-10-20-tokyo-on-film-04.webp', '2026-10-20-tokyo-on-film-06.webp',
                    '2026-10-20-tokyo-on-film-08.webp'],
         'lede': 'five frames from tokyo, october 2026, on a nikon fg. the daylight frames are on kodak portra 400; '
-                'the dusk and night frames are on harman phoenix, which runs warm and red and leaves the grain in.',
+                'the dusk and night frames, and the pagoda at senso-ji, are on harman phoenix, which runs warm and red and leaves '
+                'the grain in.',
         'note': TODO('two or three lines on this roll: what you went looking for in tokyo, and one moment you remember '
                      'from behind the camera.'),
-        'description': 'tokyo on film: an old shopfront, a crosswalk at dusk, station stairs at night and a pagoda, '
+        'description': 'tokyo on film: an old shopfront, a crosswalk at dusk, station stairs at night and the pagoda at senso-ji, '
                        'shot on 35mm with a nikon fg on kodak portra 400 and harman phoenix by claire tian.',
     },
     {
@@ -95,16 +96,15 @@ STORIES = [
         'film': 'kodak portra 400',
         'frames': ['2026-08-30-prague-on-film-1.webp', '2026-08-30-prague-on-film-2.webp'],
         'lede': 'two frames from prague, august 2026, on a nikon fg and kodak portra 400: the rooftops below the '
-                'castle at the end of the day, and a library hall under a painted ceiling.',
-        'note': TODO('a few lines on prague: why these two frames made the cut, and the name of the library if you '
-                     'want it on the page.'),
+                'castle at the end of the day, and the strahov library under its painted ceiling.',
+        'note': TODO('a few lines on prague: why these two frames made the cut.'),
         'description': 'prague on film: the castle and st. vitus cathedral above red rooftops, and a baroque library '
-                       'hall, shot on 35mm kodak portra 400 with a nikon fg by claire tian.',
+                       'hall at strahov, shot on 35mm kodak portra 400 with a nikon fg by claire tian.',
     },
     {
         'slug': 'portugal-on-film',
-        'title': 'portugal on film',
-        'place': 'portugal',
+        'title': 'sintra on film',
+        'place': 'sintra, portugal',
         'when': 'july 2026',
         'date': '2026-07-02',
         'camera': 'nikon fe',
@@ -112,10 +112,10 @@ STORIES = [
         'frames': ['2026-07-02-enchanted-in-portugal-03.webp', '2026-07-02-enchanted-in-portugal-02.webp',
                    '2026-07-02-enchanted-in-portugal-14.webp', '2026-07-02-enchanted-in-portugal-15.webp',
                    '2026-07-02-enchanted-in-portugal-16.webp'],
-        'lede': 'five frames from portugal, july 2026, on a nikon fe and kodak portra 400: gardens, moss and stone, '
+        'lede': 'five frames from sintra, portugal, july 2026, on a nikon fe and kodak portra 400: gardens, moss and stone, '
                 'a passage through the rocks, and fog over the atlantic.',
         'note': TODO('a few lines on this trip, and the name of the gardens if you want it on the page.'),
-        'description': 'portugal on film: tiled garden walls, mossy stone, a rock passage and sea fog over the '
+        'description': 'sintra, portugal on film: tiled garden walls, mossy stone, a rock passage and sea fog over the '
                        'atlantic, shot on 35mm kodak portra 400 with a nikon fe by claire tian.',
     },
     {
@@ -149,10 +149,10 @@ STORIES = [
                    '2026-12-13-on-film-12.webp', '2026-12-13-on-film-10.webp', '2026-12-13-on-film-11.webp',
                    '2026-12-13-on-film-13.webp', '2026-12-13-on-film-14.webp', '2026-12-13-on-film-15.webp',
                    '2026-12-13-on-film-17.webp'],
-        'lede': 'sixteen frames on 35mm: the pier, the beach and a street cook in lima, a candy shop in shanghai, a '
+        'lede': 'sixteen frames on 35mm: the pier at miraflores, the beach and a street cook in lima, a candy shop in shanghai, a '
                 'market in vienna, and night festivals and train windows in japan.',
         'note': TODO('when these were shot, which film stocks, and where the red-brick street frame was taken.'),
-        'description': 'lima, shanghai, vienna and japan on 35mm film: a pier at dusk, a street cook, a fish market, '
+        'description': 'lima, shanghai, vienna and japan on 35mm film: the miraflores pier at dusk, a street cook, a fish market, '
                        'festivals at night and a train window, by claire tian, film photographer in new york city.',
     },
 ]
