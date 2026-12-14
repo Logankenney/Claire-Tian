@@ -529,3 +529,21 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
   .all .every { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; padding: 24px 18px; margin-bottom: 40px; }
   .every figure:nth-of-type(even) { margin-bottom: 0; }
 }
+
+/* ---- photo dump film edge (Logan, 2026-12-14: "apply film strip effect only to photo dump page"): a row of 35mm
+   sprocket holes along the top and bottom of the strip, taller than wide with rounded corners, a filled hole with a
+   hairline edge. the holes move with the photos as the strip scrolls. no other page has them. */
+.dump .reel.recent {
+  --sprocket: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2212%22%3E%3Crect%20x%3D%224.5%22%20y%3D%220.5%22%20width%3D%227%22%20height%3D%2211%22%20rx%3D%221.6%22%20fill%3D%22%23cbc1ab%22%20stroke%3D%22%238f897b%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E");
+  background-image: var(--sprocket), var(--sprocket);
+  background-size: 16px 12px, 16px 12px; background-repeat: repeat-x, repeat-x;
+  background-position: 0 18px, 0 calc(100% - 30px); background-attachment: local, local;
+}
+@media (max-width: 720px) {
+  /* phones: the strip is only as tall as its photos, so the holes sit just above and below them */
+  .dump .reel.recent { padding-top: 24px; padding-bottom: 24px; background-position: 0 4px, 0 calc(100% - 16px); }
+}
+@media (max-width: 720px) and (hover: none) and (pointer: coarse) {
+  /* a phone: each photo 48px shorter than before to leave room for the two rows of holes */
+  .dump .recent .frame { --dump-w: min(calc(100vw - 36px), calc((100svh - 208px) * var(--ar, .6667))); }
+}
