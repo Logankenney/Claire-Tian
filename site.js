@@ -153,13 +153,23 @@ if (reel) (async () => {
   show();
 })();
 
+// portrait and landscape photos spread through the photo dump (Logan, 2026-12-14: "mix up the photos so that the
+// portrait and landscapes are better mixed", then "do not make it such an obvious repeat"): each shape keeps its
+// newest-first order and gets an even share of places, then every photo is nudged a little earlier or later by an
+// amount fixed by its file name, so the mix is even overall but never a regular pattern. same order on every load.
+const nudge = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000 - .5; };
+const mixShapes = (list, info) => {
+  const wide = n => info[n] && info[n].w > info[n].h;
+  const place = group => group.map((n, i) => [(i + .5 + nudge(n) * 1.5) / group.length, n]);
+  return place(list.filter(wide)).concat(place(list.filter(n => !wide(n)))).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+};
 // photo dump: every active photo, newest first, by file name (Logan, 2026-12-14: "expand carousel to show all active
 // photos"; was the newest 20). it reads photoList, so copies of one picture and hidden digital photos stay out and no
 // picture shows twice. neighbours with the same people are moved apart.
 const recent = document.querySelector('.recent');
 if (recent) (async () => {
   const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn()]);
-  const names = apart(list.slice().reverse(), who);
+  const names = apart(mixShapes(list.slice().reverse(), info), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
   // each picture keeps its own shape, never cropped (Logan, 2026-12-14): the frame takes the photo's width over height,

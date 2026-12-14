@@ -206,10 +206,13 @@ button.send:hover { border-bottom-color: transparent; }
 /* the width is worked out from the height, not left to aspect-ratio: Safari drew landscape frames at portrait width,
    which shrank landscape photos inside them (Logan, 2026-12-14: tops and bottoms must line up with the portrait ones) */
 .recent .frame { aspect-ratio: var(--ar, 2 / 3); width: calc(var(--frame-h) * var(--ar, .6667)); }
+/* one small, equal gap between every photo (Logan, 2026-12-14: "make the gaps between all the images the same width and make it a minimal", then 20px, then "go back to 18px") */
+.reel.recent, .dump .reel.recent { gap: 18px; }
 .recent .frame img, .recent figure:hover .frame img { filter: none; object-fit: contain; }
 @media (max-width: 720px) and (hover: none) and (pointer: coarse) {
   /* a phone: one photo per swipe, as large as the space allows, in its own shape (no longer cut to the screen's shape) */
   .dump .recent figure { justify-content: center; }
+  .dump .reel.recent { gap: 18px; }
   .dump .recent .frame { height: auto; max-height: none; aspect-ratio: var(--ar, 2 / 3);
     --dump-w: min(calc(100vw - 36px), calc((100svh - 160px) * var(--ar, .6667)));
     width: var(--dump-w); height: calc(var(--dump-w) / var(--ar, .6667)); }
