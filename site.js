@@ -102,6 +102,8 @@ async function photoSizes() {
 const GRID_SIZES = '(max-width: 720px) 39vh, (max-width: 1000px) calc(46.7vw - 117px), calc(30.7vw - 77px)';
 const EVERY_SIZES = '(max-width: 720px) calc(50vw - 24px), (max-width: 1000px) calc(50vw - 150px), calc(33vw - 110px)';
 const ONE_SIZES = '(max-width: 720px) 38vh, 56vh';
+// photo dump: one height for every photo, so a landscape one is drawn about twice as wide as a portrait one
+const DUMP_SIZES = '(max-width: 720px) calc(100vw - 36px), 60vw';
 const setPhoto = (img, name, info, sizes) => {
   const file = encodeURIComponent(name);
   if (info && info.w) {
@@ -160,7 +162,13 @@ if (recent) (async () => {
   const names = apart(list.slice().reverse(), who);
   if (!names.length) return;
   recent.querySelectorAll('figure').forEach(f => f.remove());
-  names.forEach(name => recent.append(figure(name, true, info[name])));
+  // each picture keeps its own shape, never cropped (Logan, 2026-12-14): the frame takes the photo's width over height,
+  // so at one height a landscape photo is wider than a portrait one, as on petra-collins.com/artwork
+  names.forEach(name => {
+    const f = figure(name, true, info[name], DUMP_SIZES), i = info[name];
+    if (i && i.w && i.h) f.querySelector('.frame').style.setProperty('--ar', (i.w / i.h).toFixed(4));
+    recent.append(f);
+  });
 })();
 
 // /index (Logan, 2026-12-13): every photo the site shows, large, newest first, each a link to its own page. it reads the
