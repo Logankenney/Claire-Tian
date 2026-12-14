@@ -10,7 +10,7 @@
   --photo: grayscale(1) contrast(1.08);
   /* the size of every photograph, on home and on photo dump alike: 2 by 3, never taller than 78vh, and narrow enough
      that three share the row beside the menu (100vw less the menu, the right margin and two gaps) */
-  --frame-h: min(78vh, 46vw - 115px);
+  --frame-h: min(78vh, 100vh - 182px, 46vw - 115px);   /* 100vh - 182px: the photo top never rises above the menu's highest spot, under the name */
   --frame-gap: 2.5vw;
 }
 * { box-sizing: border-box; }
@@ -60,7 +60,10 @@ nav a:hover, nav a[aria-current] { color: var(--ink); }
 @media (min-width: 721px) {
   /* half the height of a row of photos with its caption (21px); the row is centred top to bottom */
   body { --row-half: calc((var(--frame-h) + 21px) / 2); }
-  .home nav { position: fixed; left: 20px; top: max(77px, calc(50vh - var(--row-half) - 4px)); }   /* home menu: top level with the top of the photos, never up into the name */
+  /* the menu, on every page (Logan, 2026-12-14: "make the sidebar pages align with the top of the photo, like it is on
+     the home page"): its first line level with the top of the photos, so it never jumps from page to page.
+     pages whose pictures sit elsewhere (the photo page, a print, the prints grid, /index) move it to their own top below. */
+  nav { position: fixed; left: 20px; top: max(77px, calc(50vh - var(--row-half) - 4px)); }
 }
 figure { margin: 0; flex: 0 0 auto; display: flex; flex-direction: column; }
 figure:nth-of-type(even) { margin-bottom: 12vh; }   /* uneven on purpose */
@@ -165,7 +168,7 @@ button.send:hover { border-bottom-color: transparent; }
 .ig:hover { color: var(--ink); }
 
 @media (max-width: 1000px) {   /* narrower windows: sized so two share the row */
-  :root { --frame-h: min(78vh, 70vw - 175px); }
+  :root { --frame-h: min(78vh, 100vh - 182px, 70vw - 175px); }
   .still figure:nth-of-type(n+3) { display: none; }
 }
 @media (max-width: 720px) {
@@ -558,3 +561,28 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
   /* a phone: each photo 48px shorter than before to leave room for the two rows of holes */
   .dump .recent .frame { --dump-w: min(calc(100vw - 36px), calc((100svh - 208px) * var(--ar, .6667))); }
 }
+
+/* ---- the menu level with the top of the pictures on every page (Logan, 2026-12-14). desktop only: on a phone the menu
+   is a line across the top. the first line of the menu sits 14px above the picture top it lines up with, as on home. */
+@media (min-width: 721px) {
+  /* the photo page: the photo is centred top to bottom at its own shape (--ar, which site.js also sets on the page),
+     never higher than 91px so the menu stays under the name */
+  .plate { --one-h-max: min(84vh, 100vh - 182px); }
+  .plate nav { top: max(77px, calc(50vh - min(var(--one-w-max), var(--one-h-max) * var(--ar, .6667)) / var(--ar, .6667) / 2 - 14px)); }
+  /* one print (print.html): level with the top of the print, which stands at the full height of its mount */
+  .shop-page { --shop-h: min(80vh, 100vh - 182px, (100vw - var(--side) - 64ch - 20vw) * 1.5 + 80px); }
+  .shop-page .shop { --shop-h: inherit; }
+  .shop-page nav { top: max(77px, calc(50vh - var(--shop-h) / 2 - 14px)); }
+  /* the prints grid and /index scroll down from near the top: the menu stays just under the name and the first row of
+     pictures starts level with it */
+  .wallp nav, .all nav { top: 77px; }
+  .all .every { padding-top: 91px; }
+  .wall { padding-top: 91px; }
+  /* legal and privacy: the columns of text start level with the menu */
+  .legal { padding-top: max(91px, calc(50vh - var(--row-half) + 10px)); }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .shop-page { --shop-h: min(72vh, 100vh - 182px, 60vw); }
+}
+/* photo dump only (Logan, 2026-12-14): "ig" sits just above the bottom row of film holes, not on them */
+@media (min-width: 721px) { .dump:has(.reel.recent) .ig { bottom: 41px; } }
