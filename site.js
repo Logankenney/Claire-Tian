@@ -6,6 +6,12 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 const ALL = document.documentElement.classList.contains('all');
 const reel = ALL ? null : document.getElementById('work');
 const strip = document.querySelector('.reel');
+
+// the film strip edge on photo dump (35mm sprocket holes along the top and bottom, styles.css) is off for now (Logan,
+// 2026-12-15: "hide the photo strip effect for now, keep the code but turn it off"). to show it again, set
+// SHOW_FILM_STRIP to true: it puts the class "film" on the photo dump page, which turns the holes on.
+const SHOW_FILM_STRIP = false;
+if (SHOW_FILM_STRIP && document.body.classList.contains('dump')) document.body.classList.add('film');
 if (strip && !strip.classList.contains('still')) strip.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
