@@ -643,3 +643,11 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
   .ed-cap { flex-direction: column; gap: 2px; }
   .ed-cap button { align-self: flex-start; }
 }
+
+/* /index only with the admin code (Logan, 2026-12-26: "make the page bllurry and have the pop up come up immediately"):
+   until the code is given in the tab everything behind the pop-up is blurred and cannot be clicked, and the pop-up has
+   no "close". the pop-up itself sits above the blur. */
+.locked body > :not(dialog) { filter: blur(22px); pointer-events: none; user-select: none; }
+.locked body { overflow: hidden; }
+.locked .ed-code::backdrop { background: rgba(239, 232, 217, .3); }
+.locked .ed-code .ed-x { display: none; }

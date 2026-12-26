@@ -20,7 +20,12 @@
 (() => {
   const CODE = 'a7dd571718347974f850dc66f8a8f7bbb64bc1ffd8c5350e479b318b6a9c35ec';   // sha-256 of the admin code
   const BRANCH = 'main';
-  const KEY_SLOT = 'ct-editor-key', OPEN_SLOT = 'ct-editor-open';
+  const KEY_SLOT = 'ct-editor-key', OPEN_SLOT = 'ct-editor-open', IN_SLOT = 'ct-index-open';
+  // /index itself opens only with the admin code (Logan, 2026-12-26: "make the page only accessible via inputting the
+  // admin code, make the page blurry and have the pop up come up immediately"). index.html puts the class "locked" on
+  // the page before it draws, which blurs it (styles.css); the code takes it off for the rest of the tab's life.
+  const root = document.documentElement;
+  const locked = () => root.classList.contains('locked');
   const LONG_SIDE = 2400, QUALITY = .8, WIDTHS = [400, 600, 800, 1000, 1200], SMALL_QUALITY = .72;   // as tools/photos.py
   const every = document.getElementById('every');
   if (!every) return;
@@ -65,6 +70,7 @@
     el('form', { method: 'dialog' }, el('p', {}, 'admin code'), codeIn, codeErr,
       el('button', { type: 'button', class: 'ed-x', onclick: () => codePop.close() }, 'close')));
   document.body.append(codePop);
+  codePop.addEventListener('cancel', e => { if (locked()) e.preventDefault(); });   // no way round the code while locked
   codeIn.addEventListener('input', async () => {
     codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 4);
     codeErr.hidden = true;
@@ -74,11 +80,13 @@
     codeIn.value = '';
     if (!ok) { codeErr.hidden = false; codePop.classList.remove('ed-shake'); void codePop.offsetWidth; codePop.classList.add('ed-shake'); return; }
     codePop.close();
+    store.set(sessionStorage, IN_SLOT, '1');
+    if (locked()) { root.classList.remove('locked'); return; }   // the page opens; "edit" then opens the editor
     store.set(sessionStorage, OPEN_SLOT, '1');
     start();
   });
   corner.addEventListener('click', () => {
-    if (store.get(sessionStorage, OPEN_SLOT)) return start();
+    if (store.get(sessionStorage, OPEN_SLOT) || store.get(sessionStorage, IN_SLOT)) { store.set(sessionStorage, OPEN_SLOT, '1'); return start(); }
     codeErr.hidden = true; codeIn.value = ''; codePop.showModal(); codeIn.focus();
   });
 
@@ -184,7 +192,7 @@
   }
   function lock() {
     if (changes() && !confirm('lock the editor and drop the changes not saved?')) return;
-    store.del(sessionStorage, OPEN_SLOT);
+    store.del(sessionStorage, OPEN_SLOT); store.del(sessionStorage, IN_SLOT);
     location.reload();
   }
   window.addEventListener('beforeunload', e => { if (base && changes()) { e.preventDefault(); e.returnValue = ''; } });
@@ -558,5 +566,6 @@
   // in the editor a click on a photo does not open its page
   every.addEventListener('click', e => { if (document.documentElement.classList.contains('editing') && e.target.closest('a.frame')) e.preventDefault(); });
 
-  if (store.get(sessionStorage, OPEN_SLOT)) start();
+  if (locked()) { codeErr.hidden = true; codeIn.value = ''; codePop.showModal(); codeIn.focus(); }
+  else if (store.get(sessionStorage, OPEN_SLOT)) start();
 })();

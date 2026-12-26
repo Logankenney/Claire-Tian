@@ -28,11 +28,14 @@
      at /index as well as at /, so the address decides which page draws: home at /, the index at /index. it has no
      link anywhere, is not in sitemap.xml and asks search engines not to list it. -->
 <script>if (/^\/index\/?$/.test(location.pathname)) { document.documentElement.classList.add('all'); document.title = 'index · claire tian';
-  var nx = document.createElement('meta'); nx.name = 'robots'; nx.content = 'noindex, nofollow'; document.head.appendChild(nx); }</script>
+  var nx = document.createElement('meta'); nx.name = 'robots'; nx.content = 'noindex, nofollow'; document.head.appendChild(nx);
+  /* only with the admin code (Logan, 2026-12-26): blurred until it is given in this tab (admin.js) */
+  var open = false; try { open = !!sessionStorage.getItem('ct-index-open'); } catch (e) {}
+  if (!open) document.documentElement.classList.add('locked'); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body class="home">
   <aside class="side">
@@ -57,7 +60,7 @@
   </main>
   <main class="wall every" id="every" tabindex="0" aria-label="every photograph, scroll down"></main>
 
-<script src="site.js?v=35"></script>
+<script src="site.js?v=36"></script>
 <script src="auth.js?v=1"></script>
 <script src="stats.js?v=7" defer></script>
 </body>
