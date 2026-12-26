@@ -102,6 +102,15 @@
       "kept": "until the tab is closed or the editor is locked",
       "category": "strictly necessary (site admin)",
       "personal_data": "no"
+    },
+    {
+      "name": "ct-index-tries",
+      "type": "localStorage",
+      "set_by": "admin.js",
+      "purpose": "/index only: counts wrong admin codes in a row and when the next try is allowed (a wait after 3 misses). removed on the right code",
+      "kept": "until the right code is given or the browser's site data is cleared",
+      "category": "strictly necessary (site admin security)",
+      "personal_data": "no"
     }
   ],
   "third_parties": [
