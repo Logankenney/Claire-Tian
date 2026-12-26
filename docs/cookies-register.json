@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code. Logan 2026-12-03 08:22Z: \"Add the visitor cookie\".",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "cookies": [
     {
       "name": "ct-visitor",
@@ -93,6 +93,24 @@
       "kept": "until github refuses it or the browser's site data is cleared",
       "category": "strictly necessary (site admin)",
       "personal_data": "yes: the admin's own github token"
+    },
+    {
+      "name": "ct-index-open",
+      "type": "sessionStorage",
+      "set_by": "admin.js (read by index.html)",
+      "purpose": "/index only: remembers that the admin code was given in this tab, so the page stays unblurred on reload. never set for visitors who do not have the code",
+      "kept": "until the tab is closed or the editor is locked",
+      "category": "strictly necessary (site admin)",
+      "personal_data": "no"
+    },
+    {
+      "name": "ct-index-tries",
+      "type": "localStorage",
+      "set_by": "admin.js",
+      "purpose": "/index only: counts wrong admin codes in a row and when the next try is allowed (a wait after 3 misses). removed on the right code",
+      "kept": "until the right code is given or the browser's site data is cleared",
+      "category": "strictly necessary (site admin security)",
+      "personal_data": "no"
     }
   ],
   "third_parties": [

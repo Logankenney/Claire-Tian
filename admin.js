@@ -1,9 +1,9 @@
 // the /index editor (Logan, 2026-12-24: "an in web editor function attached to the /index page ... adding new pictures
 // and edit inclusion on the page", behind an admin code pop-up). site.js loads this file only at /index.
 //
-// - a small grey "edit" sits beside "ig" in the corner. it asks for the admin code. the code is kept here only as a
-//   sha-256 hash, and it only opens the editor screen: it is a door, not a lock. nothing can change on the site
-//   without a github key (below), so someone who reads this file still cannot change anything.
+// - /index opens blurred with the admin code pop-up. the code opens it (kept here only as a slow pbkdf2 hash, with a
+//   growing wait after wrong tries; Logan 2026-12-26 dropped the github key check at unlock). then a small grey "edit"
+//   beside "ig" opens the editor. saving still needs the github key, so someone who reads this file cannot change the site.
 // - in the editor every photo in photos.json is drawn, also the ones that do not show, each with a line saying whether
 //   it shows and why not, and a button to take it off or put it back. the choices go in photos/include.json, which
 //   site.js reads: "off" = taken off by hand (the file stays), "on" = a digital photo shown anyway.
@@ -18,9 +18,17 @@
 //   minute or two. it needs a github key (a fine-grained personal access token for this one repository with
 //   "contents: read and write"), asked for once and kept only in this browser.
 (() => {
-  const CODE = 'a7dd571718347974f850dc66f8a8f7bbb64bc1ffd8c5350e479b318b6a9c35ec';   // sha-256 of the admin code
+  // the admin code is kept only as a slow hash (pbkdf2-sha256, 600,000 rounds, its own salt), so it cannot be read here
+  // and each guess costs about a second (Logan, 2026-12-26: "make the admin lock code security higher")
+  const CODE = { salt: '32d7ff8ae46337b9f48f6757b8fb8c60', rounds: 600000, hash: 'cb00849bdfda8c3652db0c5b872c0b29d901e9d9fce1c55b9c8c83a18e6e295c' };
+  const TRIES_SLOT = 'ct-index-tries';
   const BRANCH = 'main';
-  const KEY_SLOT = 'ct-editor-key', OPEN_SLOT = 'ct-editor-open';
+  const KEY_SLOT = 'ct-editor-key', OPEN_SLOT = 'ct-editor-open', IN_SLOT = 'ct-index-open';
+  // /index itself opens only with the admin code (Logan, 2026-12-26: "make the page only accessible via inputting the
+  // admin code, make the page blurry and have the pop up come up immediately"). index.html puts the class "locked" on
+  // the page before it draws, which blurs it (styles.css); the code takes it off for the rest of the tab's life.
+  const root = document.documentElement;
+  const locked = () => root.classList.contains('locked');
   const LONG_SIDE = 2400, QUALITY = .8, WIDTHS = [400, 600, 800, 1000, 1200], SMALL_QUALITY = .72;   // as tools/photos.py
   const every = document.getElementById('every');
   if (!every) return;
@@ -40,8 +48,17 @@
     set: (s, k, v) => { try { s.setItem(k, v); } catch (e) {} },
     del: (s, k) => { try { s.removeItem(k); } catch (e) {} }
   };
-  const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
-    .map(b => b.toString(16).padStart(2, '0')).join('');
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const codeOk = async text => {
+    const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+    const salt = Uint8Array.from(CODE.salt.match(/../g), x => parseInt(x, 16));
+    return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: CODE.rounds }, k, 256)) === CODE.hash;
+  };
+  // wrong codes: after 3 in a row this browser waits 30 seconds, then twice as long after each further miss (up to an hour)
+  const tries = () => { try { return JSON.parse(localStorage.getItem(TRIES_SLOT)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+  const missed = () => { const t = tries(); t.n++; if (t.n >= 3) t.until = Date.now() + Math.min(3600e3, 30e3 * 2 ** (t.n - 3)); store.set(localStorage, TRIES_SLOT, JSON.stringify(t)); return t; };
+  const waitText = ms => ms > 90e3 ? Math.ceil(ms / 60e3) + ' minutes' : Math.ceil(ms / 1e3) + ' seconds';
+
   const getJson = async (path, fallback) => {
     try { const r = await fetch(path, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) {}
     return fallback;
@@ -65,20 +82,29 @@
     el('form', { method: 'dialog' }, el('p', {}, 'admin code'), codeIn, codeErr,
       el('button', { type: 'button', class: 'ed-x', onclick: () => codePop.close() }, 'close')));
   document.body.append(codePop);
+  codePop.addEventListener('cancel', e => { if (locked()) e.preventDefault(); });   // no way round the code while locked
   codeIn.addEventListener('input', async () => {
     codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 4);
     codeErr.hidden = true;
     if (codeIn.value.length < 4) return;
+    const fail = text => { codeErr.textContent = text; codeErr.hidden = false; codePop.classList.remove('ed-shake'); void codePop.offsetWidth; codePop.classList.add('ed-shake'); };
+    const wait = tries().until - Date.now();
+    if (wait > 0) { codeIn.value = ''; return fail('too many tries. wait ' + waitText(wait) + '.'); }
+    const guess = codeIn.value; codeIn.value = ''; codeIn.disabled = true;
     let ok = false;
-    try { ok = (await sha256(codeIn.value)) === CODE; } catch (e) { codeErr.textContent = 'this browser cannot check the code here.'; }
-    codeIn.value = '';
-    if (!ok) { codeErr.hidden = false; codePop.classList.remove('ed-shake'); void codePop.offsetWidth; codePop.classList.add('ed-shake'); return; }
-    codePop.close();
+    try { ok = await codeOk(guess); } catch (e) { codeIn.disabled = false; return fail('this browser cannot check the code here.'); }
+    codeIn.disabled = false;
+    if (!ok) { const t = missed(); codeIn.focus(); return fail(t.until > Date.now() ? 'not that one. wait ' + waitText(t.until - Date.now()) + '.' : 'not that one.'); }
+    store.del(localStorage, TRIES_SLOT);
+    codeErr.hidden = true;
+    if (codePop.open) codePop.close();
+    store.set(sessionStorage, IN_SLOT, '1');
+    if (locked()) { root.classList.remove('locked'); return; }   // the page opens; "edit" then opens the editor
     store.set(sessionStorage, OPEN_SLOT, '1');
     start();
   });
   corner.addEventListener('click', () => {
-    if (store.get(sessionStorage, OPEN_SLOT)) return start();
+    if (store.get(sessionStorage, OPEN_SLOT) || store.get(sessionStorage, IN_SLOT)) { store.set(sessionStorage, OPEN_SLOT, '1'); return start(); }
     codeErr.hidden = true; codeIn.value = ''; codePop.showModal(); codeIn.focus();
   });
 
@@ -184,7 +210,7 @@
   }
   function lock() {
     if (changes() && !confirm('lock the editor and drop the changes not saved?')) return;
-    store.del(sessionStorage, OPEN_SLOT);
+    store.del(sessionStorage, OPEN_SLOT); store.del(sessionStorage, IN_SLOT);
     location.reload();
   }
   window.addEventListener('beforeunload', e => { if (base && changes()) { e.preventDefault(); e.returnValue = ''; } });
@@ -451,6 +477,7 @@
       keyIn, keyErr,
       el('div', { class: 'ed-row' }, el('button', { type: 'submit' }, 'keep'), el('button', { type: 'button', onclick: () => { keyPop.close(); keyDone && keyDone(null); } }, 'cancel'))));
   document.body.append(keyPop);
+  keyPop.addEventListener('cancel', e => { e.preventDefault(); keyPop.close(); keyDone && keyDone(null); });
   const askKey = why => new Promise(res => { keyDone = res; keyIn.value = ''; keyErr.textContent = why || ''; keyErr.hidden = !why; keyPop.showModal(); keyIn.focus(); });
 
   async function gh(key, path, method = 'GET', body) {
@@ -558,5 +585,6 @@
   // in the editor a click on a photo does not open its page
   every.addEventListener('click', e => { if (document.documentElement.classList.contains('editing') && e.target.closest('a.frame')) e.preventDefault(); });
 
-  if (store.get(sessionStorage, OPEN_SLOT)) start();
+  if (locked()) { codeErr.hidden = true; codeIn.value = ''; codePop.showModal(); codeIn.focus(); }
+  else if (store.get(sessionStorage, OPEN_SLOT)) start();
 })();
