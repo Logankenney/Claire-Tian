@@ -1,10 +1,9 @@
 // the /index editor (Logan, 2026-12-24: "an in web editor function attached to the /index page ... adding new pictures
 // and edit inclusion on the page", behind an admin code pop-up). site.js loads this file only at /index.
 //
-// - /index opens blurred with the admin code pop-up. two locks open it: the code (kept here only as a slow pbkdf2 hash,
-//   with a growing wait after wrong tries) and a github key on this device that github confirms can write to the site
-//   (asked for once per device). then a small grey "edit" beside "ig" opens the editor. nothing can change on the
-//   site without that key, so someone who reads this file still cannot change anything.
+// - /index opens blurred with the admin code pop-up. the code opens it (kept here only as a slow pbkdf2 hash, with a
+//   growing wait after wrong tries; Logan 2026-12-26 dropped the github key check at unlock). then a small grey "edit"
+//   beside "ig" opens the editor. saving still needs the github key, so someone who reads this file cannot change the site.
 // - in the editor every photo in photos.json is drawn, also the ones that do not show, each with a line saying whether
 //   it shows and why not, and a button to take it off or put it back. the choices go in photos/include.json, which
 //   site.js reads: "off" = taken off by hand (the file stays), "on" = a digital photo shown anyway.
@@ -59,14 +58,7 @@
   const tries = () => { try { return JSON.parse(localStorage.getItem(TRIES_SLOT)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
   const missed = () => { const t = tries(); t.n++; if (t.n >= 3) t.until = Date.now() + Math.min(3600e3, 30e3 * 2 ** (t.n - 3)); store.set(localStorage, TRIES_SLOT, JSON.stringify(t)); return t; };
   const waitText = ms => ms > 90e3 ? Math.ceil(ms / 60e3) + ' minutes' : Math.ceil(ms / 1e3) + ' seconds';
-  // the second lock: this device must hold a github key that can write to the site (checked with github every time).
-  // the code alone opens nothing on a device without one.
-  const keyWrites = async key => {
-    try {
-      const r = await fetch('https://api.github.com/repos/' + REPO, { headers: { authorization: 'Bearer ' + key, accept: 'application/vnd.github+json' } });
-      return r.ok && !!((await r.json()).permissions || {}).push;
-    } catch (e) { return false; }
-  };
+
   const getJson = async (path, fallback) => {
     try { const r = await fetch(path, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) {}
     return fallback;
@@ -104,17 +96,6 @@
     codeIn.disabled = false;
     if (!ok) { const t = missed(); codeIn.focus(); return fail(t.until > Date.now() ? 'not that one. wait ' + waitText(t.until - Date.now()) + '.' : 'not that one.'); }
     store.del(localStorage, TRIES_SLOT);
-    let key = store.get(localStorage, KEY_SLOT);
-    codeErr.textContent = 'checking this device…'; codeErr.hidden = false;
-    if (!key || !(await keyWrites(key))) {
-      codePop.close();
-      for (let why = key ? 'github did not accept the key on this device. paste it again.' : 'this device also needs your github key.'; ;) {
-        key = await askKey(why);
-        if (!key) { store.del(localStorage, KEY_SLOT); codeErr.hidden = true; codePop.showModal(); codeIn.focus(); return; }
-        if (await keyWrites(key)) break;
-        store.del(localStorage, KEY_SLOT); why = 'that key cannot write to the claire-tian repository.';
-      }
-    }
     codeErr.hidden = true;
     if (codePop.open) codePop.close();
     store.set(sessionStorage, IN_SLOT, '1');
