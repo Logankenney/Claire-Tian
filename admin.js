@@ -210,7 +210,7 @@
       picks,
       field('date', f.date), field('set', f.set), setNote,
       field('location', f.location), field('camera', f.camera), field('film', f.film),
-      el('p', { class: 'ed-note' }, 'candid only: no posed portraits, no text in the picture. a picture that is the same as one already here is left out (if that is wrong, ask claude to check it by eye).'),
+      el('p', { class: 'ed-note' }, 'a picture that is the same as one already here is left out (if that is wrong, ask claude to check it by eye).'),
       addErr,
       el('div', { class: 'ed-row' }, addGo, el('button', { type: 'button', onclick: () => addPop.close() }, 'cancel'))));
   document.body.append(addPop);

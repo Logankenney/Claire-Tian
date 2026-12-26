@@ -529,15 +529,18 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 .pickl[hidden], .lab[hidden] { display: none; }
 
 /* /index (index.html at that address; Logan, 2026-12-13): every photo on the site in large frames, three to a row,
-   rows running down the page like prints. black and white at rest, colour on hover, as on home and photo dump.
-   reached only by typing the address. */
+   rows running down the page like prints. reached only by typing the address. every photo in its original colour and
+   its own shape, never black and white or cropped (Logan, 2026-12-26: "the index page should show the images in their original coloring"). */
 .every { display: none; }
 .all #work { display: none; }
 .all .every { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 3vw; padding-top: 70px; }
 .every figure { margin: 0; }
-.every .frame { width: 100%; height: auto; }
-.every .frame img { filter: var(--photo); }
-@media (hover: hover) { .every figure:hover .frame img { filter: grayscale(0) contrast(1); } }
+.every .frame { width: 100%; height: auto; aspect-ratio: auto; }
+/* each photo in its own shape, never cropped, as on photo dump (Logan, 2026-12-26: "keep them in their original shape
+   and uncropped like photo dump"): the picture sets the frame's height from its own width and height, so a landscape
+   photo is shorter than a portrait one in the same column; rows line up along their tops */
+.every .frame img, .every figure:hover .frame img { filter: none; height: auto; object-fit: contain; }
+.all .every { align-items: start; }
 @media (max-width: 1000px) { .all .every { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   .all .every { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; padding: 24px 18px; margin-bottom: 40px; }
