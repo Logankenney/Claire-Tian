@@ -111,6 +111,15 @@
       "kept": "until the right code is given or the browser's site data is cleared",
       "category": "strictly necessary (site admin security)",
       "personal_data": "no"
+    },
+    {
+      "name": "ct-news",
+      "type": "localStorage",
+      "set_by": "pages.js",
+      "purpose": "remembers that the roll of the month newsletter note was answered (joined or no thanks), so it shows only once per browser",
+      "kept": "until the browser's site data is cleared (?news on any page shows the note again)",
+      "category": "strictly necessary (site function)",
+      "personal_data": "no"
     }
   ],
   "third_parties": [
