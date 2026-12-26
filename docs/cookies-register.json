@@ -1,6 +1,6 @@
 {
   "about": "Cookies register for www.claire-tian.com: every cookie and every item the site stores in a visitor's browser, plus the outside services a page load reaches. Logan 2026-11-28 07:03Z: \"create a cookies register\". tools/weekly_report.py checks the site's scripts against it every week and lists anything not registered as an issue. Change it in the same PR as the code. Logan 2026-12-03 08:22Z: \"Add the visitor cookie\".",
-  "updated": "2026-12-13",
+  "updated": "2026-12-24",
   "cookies": [
     {
       "name": "ct-visitor",
@@ -32,7 +32,7 @@
       "personal_data": "no"
     },
     {
-      "name": "photo-list-v2",
+      "name": "photo-list-v4",
       "type": "sessionStorage",
       "set_by": "site.js",
       "purpose": "remembers the list of photos while a tab is open so pages load faster",
@@ -75,6 +75,24 @@
       "kept": "until the tab is closed",
       "category": "strictly necessary (site function)",
       "personal_data": "yes: the email, date and address the visitor just entered"
+    },
+    {
+      "name": "ct-editor-open",
+      "type": "sessionStorage",
+      "set_by": "admin.js",
+      "purpose": "/index editor only: remembers that the admin code was given in this tab, so the editor stays open on reload. never set for visitors",
+      "kept": "until the tab is closed or the editor is locked",
+      "category": "strictly necessary (site admin)",
+      "personal_data": "no"
+    },
+    {
+      "name": "ct-editor-key",
+      "type": "localStorage",
+      "set_by": "admin.js",
+      "purpose": "/index editor only: the github key (fine-grained token) the site's admin pastes in to save photo changes to the site's repository. never set for visitors",
+      "kept": "until github refuses it or the browser's site data is cleared",
+      "category": "strictly necessary (site admin)",
+      "personal_data": "yes: the admin's own github token"
     },
     {
       "name": "ct-news",
@@ -133,6 +151,12 @@
       "name": "Photon (OpenStreetMap, by komoot)",
       "what": "address search on the book page while no google maps key is set",
       "receives": "what is typed in \"where\", ip address, browser details",
+      "cookies": "none"
+    },
+    {
+      "name": "GitHub API (api.github.com)",
+      "what": "/index editor only: saving photo changes writes them to the site's repository, with the admin's own key. visitors' pages never call it (except site.js's fallback photo list, if photos.json cannot be read)",
+      "receives": "the admin's key and the photos and lists being saved; ip address, browser details",
       "cookies": "none"
     }
   ]

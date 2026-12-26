@@ -6,6 +6,12 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 const ALL = document.documentElement.classList.contains('all');
 const reel = ALL ? null : document.getElementById('work');
 const strip = document.querySelector('.reel');
+
+// the film strip edge on photo dump (35mm sprocket holes along the top and bottom, styles.css) is off for now (Logan,
+// 2026-12-15: "hide the photo strip effect for now, keep the code but turn it off"). to show it again, set
+// SHOW_FILM_STRIP to true: it puts the class "film" on the photo dump page, which turns the holes on.
+const SHOW_FILM_STRIP = false;
+if (SHOW_FILM_STRIP && document.body.classList.contains('dump')) document.body.classList.add('film');
 if (strip && !strip.classList.contains('still')) strip.addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
@@ -27,6 +33,13 @@ const isDigital = (name, details) => {
   const f = Object.assign({}, details[setOf(name)], details[name]);
   return /digital/.test(String(f.film || '') + ' ' + String(f.camera || ''));
 };
+// the /index editor (admin.js, Logan 2026-12-24): photos/include.json holds the choices made there. "off" is a photo
+// taken off the site by hand (its file stays); "on" is a digital photo shown anyway. a repeat of another picture
+// (same.json) never shows, whatever this file says.
+async function photoInclude() {
+  try { const r = await fetch('photos/include.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); return { off: new Set(j.off || []), on: new Set(j.on || []) }; } } catch (e) {}
+  return { off: new Set(), on: new Set() };
+}
 async function photoDetails() {
   try { const r = await fetch('photos/details.json', { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) {}
   return {};
@@ -37,7 +50,7 @@ async function photoDetails() {
 // different pictures. a name listed twice is also kept once.
 async function photoList() {
   try {
-    const cached = sessionStorage.getItem('photo-list-v3');
+    const cached = sessionStorage.getItem('photo-list-v4');
     if (cached) return JSON.parse(cached);
   } catch (e) {}
   let names = [];
@@ -49,13 +62,15 @@ async function photoList() {
     const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/photos');
     if (r.ok) names = (await r.json()).filter(f => f.type === 'file' && isPhoto(f.name)).map(f => f.name).sort();
   } catch (e) {}
-  if (!SHOW_DIGITAL && names.length) { const details = await photoDetails(); names = names.filter(n => !isDigital(n, details)); }
+  const inc = await photoInclude();
+  names = names.filter(n => !inc.off.has(n));
+  if (!SHOW_DIGITAL && names.length) { const details = await photoDetails(); names = names.filter(n => inc.on.has(n) || !isDigital(n, details)); }
   let same = {};
   try { const r = await fetch('photos/same.json', { cache: 'no-cache' }); if (r.ok) same = await r.json(); } catch (e) {}
   const here = new Set(names);
   const original = name => { const seen = new Set(); while (same[name] && here.has(same[name]) && !seen.has(name)) { seen.add(name); name = same[name]; } return name; };
   names = [...here].filter(name => original(name) === name);
-  if (names.length) try { sessionStorage.setItem('photo-list-v3', JSON.stringify(names)); } catch (e) {}
+  if (names.length) try { sessionStorage.setItem('photo-list-v4', JSON.stringify(names)); } catch (e) {}
   return names;
 }
 // rule: two photos of the same people never sit side by side (Logan, 2026-12-01). they may share a page.
@@ -196,6 +211,9 @@ if (every) (async () => {
   const [list, info, who] = await Promise.all([photoList(), photoSizes(), peopleIn(), altReady]);
   apart(list.slice().reverse(), who).forEach(name => every.append(figure(name, true, info[name], EVERY_SIZES)));
 })();
+// the editor for /index (Logan, 2026-12-24): a small "edit" in the corner asks for the admin code, then lets photos be
+// added and taken off or put back. it loads only at /index, never on home.
+if (ALL) { const s = document.createElement('script'); s.src = 'admin.js?v=1'; document.body.append(s); }
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
 // named for one file, or for a whole set (the file name without its number). what is not written there stays a dash.
@@ -224,7 +242,8 @@ if (single) (async () => {
     if (here && history.length > 1) { e.preventDefault(); history.back(); }
   });
   const all = await photoDetails();
-  if (!SHOW_DIGITAL && isDigital(name, all)) return miss();
+  const inc = await photoInclude();
+  if (inc.off.has(name) || (!SHOW_DIGITAL && !inc.on.has(name) && isDigital(name, all))) return miss();
   const facts = Object.assign({}, all[setOf(name)], all[name]);
   single.querySelectorAll('dd[data-k]').forEach(dd => { const v = String(facts[dd.dataset.k] || '').trim(); if (v) dd.textContent = v; });
 })();

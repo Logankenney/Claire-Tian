@@ -625,8 +625,10 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 
 /* ---- photo dump film edge (Logan, 2026-12-14: "apply film strip effect only to photo dump page"): a row of 35mm
    sprocket holes along the top and bottom of the strip, taller than wide with rounded corners, a filled hole with a
-   hairline edge. the holes move with the photos as the strip scrolls. no other page has them. */
-.dump .reel.recent {
+   hairline edge. the holes move with the photos as the strip scrolls. no other page has them.
+   turned off for now (Logan, 2026-12-15: "hide the photo strip effect for now, keep the code but turn it off"): every
+   rule here only works while the page's body has the class "film", which site.js adds when SHOW_FILM_STRIP is true. */
+.dump.film .reel.recent {
   --sprocket: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2212%22%3E%3Crect%20x%3D%224.5%22%20y%3D%220.5%22%20width%3D%227%22%20height%3D%2211%22%20rx%3D%221.6%22%20fill%3D%22%23cbc1ab%22%20stroke%3D%22%238f897b%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E");
   background-image: var(--sprocket), var(--sprocket);
   background-size: 16px 12px, 16px 12px; background-repeat: repeat-x, repeat-x;
@@ -634,11 +636,11 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 }
 @media (max-width: 720px) {
   /* phones: the strip is only as tall as its photos, so the holes sit just above and below them */
-  .dump .reel.recent { padding-top: 24px; padding-bottom: 24px; background-position: 0 4px, 0 calc(100% - 16px); }
+  .dump.film .reel.recent { padding-top: 24px; padding-bottom: 24px; background-position: 0 4px, 0 calc(100% - 16px); }
 }
 @media (max-width: 720px) and (hover: none) and (pointer: coarse) {
   /* a phone: each photo 48px shorter than before to leave room for the two rows of holes */
-  .dump .recent .frame { --dump-w: min(calc(100vw - 36px), calc((100svh - 208px) * var(--ar, .6667))); }
+  .dump.film .recent .frame { --dump-w: min(calc(100vw - 36px), calc((100svh - 208px) * var(--ar, .6667))); }
 }
 
 /* ---- the menu level with the top of the pictures on every page (Logan, 2026-12-14). desktop only: on a phone the menu
@@ -663,5 +665,57 @@ button.send:disabled { opacity: .4; cursor: default; border-bottom-color: var(--
 @media (min-width: 721px) and (max-width: 1000px) {
   .shop-page { --shop-h: min(72vh, 100vh - 182px, 60vw); }
 }
-/* photo dump only (Logan, 2026-12-14): "ig" sits just above the bottom row of film holes, not on them */
-@media (min-width: 721px) { .dump:has(.reel.recent) .ig { bottom: 41px; } }
+/* photo dump only (Logan, 2026-12-14): "ig" sits just above the bottom row of film holes, not on them. only while the
+   film strip is on (see above); with it off, "ig" is back in its usual corner */
+@media (min-width: 721px) { .dump.film:has(.reel.recent) .ig { bottom: 41px; } }
+
+/* ---- the /index editor (admin.js; Logan, 2026-12-24): a small "edit" beside "ig", the admin code pop-up, and in the
+   editor a line under every photo saying whether it shows, with a button to change it. paper and ink, as everywhere. */
+.ed-corner { position: fixed; right: 46px; bottom: 18px; z-index: 4; font: inherit; font-size: 9px; color: var(--muted);
+  background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: inherit; }
+.ed-corner:hover { color: var(--ink); }
+.ed-corner[hidden] { display: none; }
+.ed-pop { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 0; padding: 22px 26px;
+  font: inherit; width: min(42ch, calc(100vw - 36px)); }
+.ed-pop::backdrop { background: rgba(239, 232, 217, .82); }
+.ed-pop form { display: grid; gap: 12px; margin: 0; }
+.ed-pop p { margin: 0; }
+.ed-pop input { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 5px 0; width: 100%; letter-spacing: inherit; }
+.ed-pop input:focus { outline: 0; border-bottom-color: var(--ink); }
+.ed-pop input:disabled { color: var(--muted); }
+.ed-code input { font-size: 22px; letter-spacing: .6em; text-align: center; }
+.ed-pop button, .ed-bar button, .ed-cap button { font: inherit; color: var(--ink); background: none; border: 0; padding: 0;
+  cursor: pointer; letter-spacing: inherit; border-bottom: 1px solid var(--ink); }
+.ed-pop button:disabled, .ed-bar button:disabled { color: var(--muted); border-bottom-color: transparent; cursor: default; }
+.ed-pop .ed-x { justify-self: end; border-bottom-color: transparent; color: var(--muted); }
+.ed-pop label { display: grid; gap: 2px; }
+.ed-pop label > span { color: var(--muted); }
+.ed-pop .ed-file { justify-self: start; cursor: pointer; }
+.ed-pop .ed-file > span { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.ed-pop .ed-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ed-pop .ed-file:focus-within > span { outline: 1px dotted var(--ink); outline-offset: 3px; }
+.ed-row { display: flex; gap: 22px; }
+.ed-note { color: var(--muted); }
+.ed-err { color: var(--ink); }
+.ed-picks { margin: 0; padding: 0; list-style: none; max-height: 9em; overflow: auto; color: var(--muted); }
+.ed-picks .in { color: var(--ink); }
+.ed-picks .out { text-decoration: line-through; }
+.ed-shake { animation: ed-shake .3s; }
+@keyframes ed-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ed-bar { position: fixed; top: 0; left: var(--side); right: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 8px 22px; padding: 18px 24px 10px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.ed-count, .ed-msg { color: var(--muted); }
+.editing .every figure.ed-off .frame { opacity: .28; }
+.ed-cap { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; color: var(--muted); text-align: left; }
+.ed-cap span { flex: 1; }
+.ed-cap.ed-changed { color: var(--ink); }
+.ed-cap button { flex: none; }
+@media (max-width: 720px) {
+  .ed-corner { right: 40px; bottom: 14px; }
+  /* phones: the editor's bar along the bottom, over "terms" and "ig", so the name and menu stay on top */
+  .ed-bar { top: auto; bottom: 0; left: 0; padding: 10px 18px 14px; gap: 6px 16px; border-bottom: 0; border-top: 1px solid var(--line); }
+  .editing .every { margin-bottom: 120px; }
+  .ed-cap { flex-direction: column; gap: 2px; }
+  .ed-cap button { align-self: flex-start; }
+}

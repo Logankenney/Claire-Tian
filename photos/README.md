@@ -74,3 +74,21 @@ Claire Tian's and approved for use.
 `2026-10-20-tokyo-on-film-06` and `-04`, so only the tokyo photos show. `photos/keep.json` is only for photos the
 check wrongly takes for a repeat, after checking them by eye (`2026-12-13-on-film-15`, a train window, is not
 `2026-07-02-enchanted-in-portugal-16`, a sea view).
+
+## the editor on /index
+
+(Logan, 2026-12-24) www.claire-tian.com/index has a small grey "edit" beside "ig". it asks for the admin code, then
+shows every photo in `photos.json`, also the ones that do not show, each with a line saying whether it shows and why
+not, and a button to take it off, put it back, or show a digital one anyway. those choices go in `photos/include.json`
+(`"off"`: taken off by hand, the file stays; `"on"`: a digital photo shown anyway), which home, photo dump, /index and
+the photo pages read. a repeat of another picture (`same.json`) never shows, and the editor has no way to show one.
+
+"add photos" makes, in the browser, the same files `tools/photos.py` makes (the 2400 webp, the 400 to 1200 copies, the
+original in `photos/originals/`, and the lines in `photos.json`, `photos/sizes.json` and `photos/details.json`), named
+`<date>-<set>-NN.webp`. each new picture is first compared with every photo here the same way `tools/photos.py` does
+(checked 2026-12-24: the browser finds exactly the pairs in `same.json`, plus the one `keep.json` clears); one that is
+the same picture as another is left out. who is in a photo (`people.json`) is not set from the editor.
+
+"save" writes everything as one commit on `main` through the github api, with a fine-grained github token for this
+repository (contents: read and write) that is pasted in once and kept only in that browser. the admin code only opens
+the editor screen; without the token nothing can be saved. the code is kept in `admin.js` as a sha-256 hash.
