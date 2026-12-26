@@ -213,7 +213,7 @@ if (every) (async () => {
 })();
 // the editor for /index (Logan, 2026-12-24): a small "edit" in the corner asks for the admin code, then lets photos be
 // added and taken off or put back. it loads only at /index, never on home.
-if (ALL) { const s = document.createElement('script'); s.src = 'admin.js?v=1'; document.body.append(s); }
+if (ALL) { const s = document.createElement('script'); s.src = 'admin.js?v=5'; document.body.append(s); }
 
 // one photograph: photo.html?p=<file name>. its details are read from photos/details.json, where an entry is
 // named for one file, or for a whole set (the file name without its number). what is not written there stays a dash.
